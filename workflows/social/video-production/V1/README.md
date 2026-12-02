@@ -2,7 +2,7 @@
 
 ## Creator Portal candidate #22950
 
-The main workflow JSON is the exact reviewed candidate (under review). The changes shorten the sticky-note documentation while preserving operational nodes, IDs, connections and the owner’s canvas geometry. [Existing submission](https://creators.n8n.io/workflows/22950). Final submission is manual.
+The main workflow JSON is the exact reviewed candidate (changes requested; selected in the open Creator Portal tab for Paolo’s visual review, not resubmitted). The changes shorten the sticky-note documentation while preserving operational nodes, IDs, connections and the owner’s canvas geometry. [Existing submission](https://creators.n8n.io/workflows/22950). Final submission is manual.
 
 
 ## Documentation links

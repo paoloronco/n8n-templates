@@ -1,0 +1,2396 @@
+{
+  "name": "Newsletter Consent Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "newsletter-marketing-contact",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -1296
+      ],
+      "id": "ab32aa2c-2883-4ea9-ae76-fe7ba2e2a87f",
+      "name": "Contact events webhook",
+      "webhookId": "07e05c0c-b8df-54ed-a63a-5f84aa618360"
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\n\n  let body = $json.body ?? $json;\n  if (typeof body === 'string') body = JSON.parse(body);\n  if (!body || typeof body !== 'object' || body.type !== 'newsletter_marketing_contact' || body.version !== 1) throw new Error('Unsupported Your Newsletter marketing event.');\n  const allowed = new Set(['subscribed', 'unsubscribed', 'updated', 'activity', 'deleted']);\n  const action = String(body.action || '');\n  if (!allowed.has(action)) throw new Error('Unsupported Your Newsletter marketing action.');\n  const contact = body.contact && typeof body.contact === 'object' ? body.contact : {};\n  const contactId = String(contact.id || '').trim();\n  if (!/^[A-Za-z0-9:_-]{1,128}$/.test(contactId)) throw new Error('A stable contact id is required.');\n  const email = typeof contact.email === 'string' ? contact.email.trim().toLowerCase() : '';\n  if (email && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) throw new Error('Invalid contact email.');\n  if (action !== 'activity' && !email) throw new Error('Contact email is required for subscription changes.');\n  const consent = body.consent && typeof body.consent === 'object' ? body.consent : {};\n  if (action === 'subscribed' && consent.granted !== true) throw new Error('Subscribed events require explicit consent.');\n  const occurredAt = new Date(body.occurredAt || '');\n  if (!Number.isFinite(occurredAt.getTime())) throw new Error('Invalid event timestamp.');\n  const now = occurredAt.toISOString();\n  const row = { contact_id: contactId, updated_at: now };\n  if (email) row.email = email;\n  if (typeof contact.locale === 'string') row.locale = contact.locale.trim().slice(0, 12);\n  if (typeof contact.createdAt === 'string') row.created_at = contact.createdAt;\n  if (typeof contact.lastActiveAt === 'string') row.last_active_at = contact.lastActiveAt;\n  if (typeof contact.pageEmpty === 'boolean') row.page_empty = contact.pageEmpty ? 'TRUE' : 'FALSE';\n  if (typeof contact.plan === 'string') row.plan = contact.plan.trim().slice(0, 32);\n  if (action === 'subscribed' || action === 'unsubscribed' || action === 'deleted' || typeof consent.granted === 'boolean') {\n    const granted = action === 'subscribed' ? true : action === 'unsubscribed' || action === 'deleted' ? false : consent.granted;\n    row.consent = granted ? 'TRUE' : 'FALSE';\n    row.suppressed = granted ? 'FALSE' : 'TRUE';\n    row.suppression_reason = granted ? '' : action === 'deleted' ? 'account_deleting' : 'consent_withdrawn';\n    if (!granted) row.last_active_at = '';\n    if (granted && !Number.isFinite(Date.parse(consent.at || ''))) throw new Error('A valid canonical consent timestamp is required.');\n    if (typeof consent.at === 'string') row.consent_at = consent.at;\n    if (granted && typeof consent.source === 'string') row.consent_source = consent.source.trim().slice(0, 32);\n    if (granted && consent.version !== undefined) row.consent_version = String(consent.version).slice(0, 16);\n  }\n  if (action === 'deleted') row.deleted_at = now;\n  if (action === 'subscribed') row.deleted_at = '';\n  return [{ json: {\n    ...row,\n    _action: action,\n    _event_id: String(body.eventId || ''),\n    _email: email,\n    _consented: action === 'subscribed' || (action === 'updated' && consent.granted === true)\n  } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        -1296
+      ],
+      "id": "97952957-0c02-4ead-8917-598e5006e59b",
+      "name": "Normalize contact event"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000003",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1472,
+        -1296
+      ],
+      "id": "4e835dcb-10f9-4f94-9e1a-e3c99aa31d1d",
+      "name": "Load contact event state",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction marketingItems(items){return items.map(item=>{const page=item.json,p=page.properties;if(!p)return item;const labels={\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]};const row=Object.fromEntries(Object.entries(labels).map(([k,[label,type]])=>[k,['title','rich_text'].includes(type)?(p[label]?.[type]||[]).map(t=>t.plain_text??t.text?.content??'').join(''):p[label]?.[type]??'']));return {...item,json:{...row,_notion_page_id:page.id}};});}\nfunction assertUnique(rows){const ids=new Set(),emails=new Set();for(const row of rows){if(!row.contact_id)continue;const email=String(row.email||'').trim().toLowerCase();if(ids.has(row.contact_id)||(email&&emails.has(email)))throw new Error('Contatto Notion duplicato: correggere ID/email prima della sync.');ids.add(row.contact_id);if(email)emails.add(email);}}\n\nconst incoming=$('Normalize contact event').first().json;\nconst contacts=marketingItems($input.all()).map(i=>i.json);assertUnique(contacts);\nconst current=contacts.find(row=>row.contact_id===incoming.contact_id);\nif(contacts.some(row=>incoming.email&&row.email?.trim().toLowerCase()===incoming.email&&row.contact_id!==incoming.contact_id))throw new Error('Email già associata a un altro ID contatto.');\nif(current&&Date.parse(current.updated_at||'')>=Date.parse(incoming.updated_at))return [{json:{...current,_stale_event:true}}];\nif(!current&&!incoming.email)throw new Error('Profilo sconosciuto: manca email.');\nreturn [{json:{...current,...incoming}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        -1008
+      ],
+      "id": "c54a895f-6319-4316-ba38-515bdb3c9dd9",
+      "name": "Guard contact event order"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {accepted:true, contactId: $(\"Normalize contact event\").first().json.contact_id} }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4368,
+        -1008
+      ],
+      "id": "d249a13a-15a9-4b11-bbb9-a2a662663c64",
+      "name": "Contact sync response"
+    },
+    {
+      "parameters": {
+        "path": "newsletter-marketing-resend",
+        "events": [
+          "contact.updated",
+          "contact.deleted",
+          "email.bounced",
+          "email.complained",
+          "email.suppressed"
+        ]
+      },
+      "type": "n8n-nodes-resend.resendTrigger",
+      "typeVersion": 1,
+      "position": [
+        592,
+        992
+      ],
+      "id": "8441df78-d293-466c-a1c4-306dae604488",
+      "name": "Resend events webhook",
+      "webhookId": "a80b517b-de5d-5813-a884-b351a1cababe"
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\n\n  let body = $json.body ?? $json;\n  if (typeof body === 'string') body = JSON.parse(body);\n  const type = String(body?.type || '');\n  const data = body?.data && typeof body.data === 'object' ? body.data : {};\n  const email = String(data.email || (Array.isArray(data.to) ? data.to[0] : data.to) || '').trim().toLowerCase();\n  const suppress = (type === 'contact.updated' && data.unsubscribed === true) || type === 'contact.deleted' || type === 'email.bounced' || type === 'email.complained' || type === 'email.suppressed';\n  return [{ json: {\n    _apply_suppression: suppress && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email),\n    _email: email,\n    _event_type: type,\n    _occurred_at: String(body?.created_at || '')\n  } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        992
+      ],
+      "id": "55d679da-4145-4a90-907a-2839e2ef0e92",
+      "name": "Normalize Resend event"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "apply-suppression--condition",
+              "leftValue": "={{ $json._apply_suppression === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1552,
+        992
+      ],
+      "id": "d76e46f5-35af-4fc1-84d3-b52ecb6ca4a6",
+      "name": "Apply suppression?"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000003",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2032,
+        976
+      ],
+      "id": "553df83c-84e0-4d4c-aa1e-e78613e3b628",
+      "name": "Load contacts for suppression",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction marketingItems(items){return items.map(item=>{const page=item.json,p=page.properties;if(!p)return item;const labels={\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]};const row=Object.fromEntries(Object.entries(labels).map(([k,[label,type]])=>[k,['title','rich_text'].includes(type)?(p[label]?.[type]||[]).map(t=>t.plain_text??t.text?.content??'').join(''):p[label]?.[type]??'']));return {...item,json:{...row,_notion_page_id:page.id}};});}\nfunction assertUnique(rows){const ids=new Set(),emails=new Set();for(const row of rows){if(!row.contact_id)continue;const email=String(row.email||'').trim().toLowerCase();if(ids.has(row.contact_id)||(email&&emails.has(email)))throw new Error('Contatto Notion duplicato: correggere ID/email prima della sync.');ids.add(row.contact_id);if(email)emails.add(email);}}\n\nconst event=$('Normalize Resend event').first().json;\nconst contacts=marketingItems($input.all()).map(i=>i.json);assertUnique(contacts);\nconst contact=contacts.find(row=>String(row.email||'').trim().toLowerCase()===event._email);\nif(!contact?.contact_id)return [{json:{_has_contact:false,ignored:true}}];\nif(!Number.isFinite(Date.parse(event._occurred_at)))throw new Error('Invalid Resend event timestamp.');\nif(!Number.isFinite(Date.parse(contact.consent_at))||Date.parse(contact.consent_at)>Date.parse(event._occurred_at))return [{json:{_has_contact:false,ignored:true}}];\nconst reason=event._event_type==='email.bounced'?'bounce':event._event_type==='email.complained'?'complaint':event._event_type==='email.suppressed'?'suppressed':'unsubscribe';\nreturn [{json:{_has_contact:true,_command:{version:1,action:'revoke_consent',contactId:contact.contact_id,email:event._email,consentAt:contact.consent_at,eventId:'resend:'+reason+':'+Date.parse(event._occurred_at),occurredAt:event._occurred_at,reason}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        976
+      ],
+      "id": "f4503d3e-e1a0-4f97-9356-373a970e3995",
+      "name": "Prepare suppression update"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "known-suppressed-contact--condition",
+              "leftValue": "={{ $json._has_contact === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2992,
+        976
+      ],
+      "id": "5486d1b6-9b0f-48bb-be6c-88e8bd464be9",
+      "name": "Known suppressed contact?"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "getAll",
+        "projectId": "newsletter-project",
+        "collection": "users",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        -432
+      ],
+      "id": "21b3cc24-d594-49eb-a014-b99fb0b61d09",
+      "name": "Load SaaS marketing users"
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction marketingItems(items){return items.map(item=>{const page=item.json,p=page.properties;if(!p)return item;const labels={\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"legacy_sent\":[\"Invii legacy\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]};const row=Object.fromEntries(Object.entries(labels).map(([k,[label,type]])=>[k,['title','rich_text'].includes(type)?(p[label]?.[type]||[]).map(t=>t.plain_text??t.text?.content??'').join(''):p[label]?.[type]??'']));return {...item,json:{...row,_notion_page_id:page.id}};});}\nfunction assertUnique(rows){const ids=new Set(),emails=new Set();for(const row of rows){if(!row.contact_id)continue;const email=String(row.email||'').trim().toLowerCase();if(ids.has(row.contact_id)||(email&&emails.has(email)))throw new Error('Contatto Notion duplicato: correggere ID/email prima della sync.');ids.add(row.contact_id);if(email)emails.add(email);}}\n  const decode=v=>{\n    if(!v||typeof v!=='object'||Array.isArray(v))return v;\n    if('stringValue'in v)return v.stringValue;if('booleanValue'in v)return v.booleanValue;if('integerValue'in v)return Number(v.integerValue);if('timestampValue'in v)return v.timestampValue;if('nullValue'in v)return null;\n    if(v.arrayValue)return (v.arrayValue.values||[]).map(decode);if(v.mapValue)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,decode(x)]));return v;\n  };\n  const unpack=raw=>raw.fields?Object.fromEntries(Object.entries(raw.fields).map(([k,v])=>[k,decode(v)])):raw;\n  const id=raw=>String(raw.uid||raw.id||raw._id||String(raw.name||raw._name||'').split('/').pop()||'');\n  const contacts=marketingItems($input.all()).map(i=>i.json);assertUnique(contacts);const current=new Map(contacts.map(row=>[row.contact_id,row]));const seenIds=new Set(),seenEmails=new Set();\n  const pages=new Map($('Load SaaS page state').all().map(i=>[id(i.json),unpack(i.json)]));\n  const tenants=new Map($('Load SaaS workspace plans').all().map(i=>{const tenant=unpack(i.json);return [String(tenant.tenantId||id(i.json)),tenant];}));\n  return $('Load SaaS marketing users').all().flatMap(item=>{\n    const raw=item.json,source=unpack(raw),contactId=String(source.marketingContactId||id({...raw,...source}));const old=current.get(contactId)||{};\n    const email=String(source.email||'').trim().toLowerCase();\n    if(source.deletionState==='deleting')return [];\n    if(typeof source.marketingOptIn!=='boolean'||!/^[-\\w:]{1,128}$/.test(contactId)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return [];\n    if(!source.marketingOptIn&&!source.marketingConsentAt&&!old.contact_id)return [];\n    if(seenIds.has(contactId)||seenEmails.has(email)||contacts.some(row=>row.email?.trim().toLowerCase()===email&&row.contact_id!==contactId))throw new Error('Email/ID duplicato nella sorgente: sync fermata.');seenIds.add(contactId);seenEmails.add(email);\n    const consent=source.marketingOptIn===true&&Number.isFinite(Date.parse(source.marketingConsentAt||''))&&source.deletionState!=='deleting';\n    const page=pages.get(source.defaultPageId);\n    const tenant=tenants.get(source.defaultTenantId);\n    const owned=tenant&&tenant.ownerUid===id({...raw,...source})&&tenant.deletionState!=='deleting';\n    const plan=owned&&(tenant.planId==='free'||(['starter','pro','partner','agency'].includes(tenant.planId)&&['trialing','active','past_due'].includes(tenant.subscriptionStatus)))?tenant.planId:'saas';\n    const row={...old,contact_id:contactId,email,locale:String(source.marketingLocale||old.locale||'en').slice(0,12),consent:consent?'TRUE':'FALSE',consent_at:source.marketingConsentAt||old.consent_at||'',consent_source:source.marketingConsentSource||old.consent_source||'account',consent_version:String(source.marketingConsentVersion||old.consent_version||1),created_at:source.createdAt||raw.createTime||raw._createTime||old.created_at||'',last_active_at:consent?(source.marketingLastActiveAt||''):'',...(page?{page_empty:Array.isArray(page.links)&&page.links.length===0&&!String(page.profile?.bio||'').trim()?'TRUE':'FALSE'}:{}),plan,suppressed:consent?'FALSE':'TRUE',suppression_reason:consent?'':source.deletionState==='deleting'?'account_deleting':source.marketingSuppressionReason||'consent_withdrawn',deleted_at:source.deletionState==='deleting'?source.updatedAt||new Date().toISOString():old.deleted_at||'',updated_at:new Date(Math.max(Date.parse(source.marketingUpdatedAt||'')||0,Date.parse(source.updatedAt||'')||0)).toISOString()};\n    const legacy=Object.fromEntries(Object.entries(source.marketingSent||{}).filter(([kind,at])=>['welcome','empty','inactive','digest'].includes(kind)&&Number.isFinite(Date.parse(at))));\n    row.legacy_sent=JSON.stringify(legacy);\n    const legacySent=Object.values(legacy).map(v=>Date.parse(v)).filter(Number.isFinite);\n    const last=Math.max(Date.parse(old.last_marketing_at||'')||0,...legacySent);\n    if(last)row.last_marketing_at=new Date(last).toISOString();\n    const keys=[\"legacy_sent\",\"last_marketing_at\",\"email\",\"locale\",\"consent\",\"consent_at\",\"consent_source\",\"consent_version\",\"created_at\",\"last_active_at\",\"page_empty\",\"plan\",\"suppressed\",\"suppression_reason\",\"deleted_at\",\"updated_at\"];\n    if(old._notion_page_id&&keys.every(k=>String(row[k]??'').toLowerCase()===String(old[k]??'').toLowerCase()))return [];\n    return [{json:row}];\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        -432
+      ],
+      "id": "b7e4a101-1f7b-457d-93b9-6bec3f6e3d0c",
+      "name": "Normalize SaaS marketing contacts"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6,
+              "triggerAtMinute": 23
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        -432
+      ],
+      "id": "6bea2a90-dbb1-4fe8-ba86-ad64942052ec",
+      "name": "SaaS contact sync schedule"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000003",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2032,
+        -432
+      ],
+      "id": "799372db-4bfd-4c9d-ab7c-c0522b304619",
+      "name": "Load existing sync contacts",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "getAll",
+        "projectId": "newsletter-project",
+        "collection": "pages",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        -432
+      ],
+      "id": "3149ff82-e779-4866-b1ac-5920d7af672a",
+      "name": "Load SaaS page state",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "newsletter-marketing-unsubscribe",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Newsletter unsubscribe",
+      "id": "8ff00d1e-c11b-48be-93b0-6ac6b55115db",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        368
+      ],
+      "webhookId": "700acfe0-099f-540a-9c47-201c375905cd",
+      "notes": "Compatibility for already delivered links only. Token + original delivery time are checked; new mail uses the Your Newsletter public route. Never add Header Auth to browser links."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction newsletterEscape(value) {\n  return String(value ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n}\nfunction newsletterHttpsParts(value) {\n  if (typeof value !== 'string' || /[\\s<>\"'\\\\]/.test(value)) return null;\n  const match = /^(https:\\/\\/([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::([0-9]{1,5}))?)([/?#][\\s\\S]*)?$/i.exec(value);\n  if (!match || match[3] && (Number(match[3]) < 1 || Number(match[3]) > 65535)) return null;\n  return {origin:match[1].toLowerCase(),hostname:match[2].toLowerCase(),suffix:match[4] || ''};\n}\nfunction newsletterCtaAllowed(value) {\n  const u = newsletterHttpsParts(value);\n  return !!u && NEWSLETTER_CONFIG.cta_origins.some(origin => origin.toLowerCase() === u.origin);\n}\nfunction newsletterCapabilityAllowed(value) {\n  const base = NEWSLETTER_CONFIG.public_unsubscribe_url;\n  return !!newsletterHttpsParts(base) && !/[?#]/.test(base) && typeof value === 'string' &&\n    value.startsWith(base + '?token=') && /^[a-f0-9]{64}$/.test(value.slice(base.length + 7));\n}\nfunction assertPublicMarketingContent(value, capabilityUrl) {\n  let text = String(value || '').replace(/&#(x[0-9a-f]+|[0-9]+);?/gi, (_, n) => {\n    const code = parseInt(n[0].toLowerCase() === 'x' ? n.slice(1) : n, n[0].toLowerCase() === 'x' ? 16 : 10);\n    return code <= 0x10ffff ? String.fromCodePoint(code) : '';\n  }).replace(/&(amp|colon|sol|period|tab|newline);/gi, (_, n) => ({amp:'&',colon:':',sol:'/',period:'.',tab:'\\t',newline:'\\n'}[n.toLowerCase()]));\n  for (let i = 0; i < 2; i++) text = text.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));\n  if (capabilityUrl && newsletterCapabilityAllowed(capabilityUrl)) text = text.split(capabilityUrl).join('');\n  const internal = /(?:\\/webhook(?:-test)?\\/|\\b(?:localhost|[a-z0-9.-]+\\.(?:local|internal)|home\\.arpa)\\b|\\b(?:0|10|127)\\.(?:\\d{1,3}\\.){2}\\d{1,3}\\b|\\b169\\.254\\.\\d{1,3}\\.\\d{1,3}\\b|\\b192\\.168\\.\\d{1,3}\\.\\d{1,3}\\b|\\b172\\.(?:1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}\\b|\\[(?:::1|f[cd][a-f0-9:]+|fe[89ab][a-f0-9:]+)\\])/i;\n  const credential = /(?:NEWSLETTER_API_KEY|MARKETING_WEBHOOK_URL|\\bBearer\\s+[a-z0-9._~+\\/-]{16,}|\\bre_[a-z0-9_]{24,}\\b|\\b(?:sk_live_|sk_test_|sk-proj-|sk-)[a-z0-9_-]{16,}\\b|https?:\\/\\/[^\\s\\/<>\"']+@|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/i;\n  const privateDomain = NEWSLETTER_CONFIG.private_domains.some(domain => {\n    const escaped = domain.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    return new RegExp('(?:^|[^a-z0-9-])(?:[a-z0-9-]+\\\\.)*' + escaped + '(?:$|[^a-z0-9.-])', 'i').test(text);\n  });\n  if (internal.test(text) || credential.test(text) || /\\b[a-f0-9]{64}\\b/i.test(text) || privateDomain)\n    throw new Error('Marketing content contains private infrastructure or credential-like data. Review the template.');\n}\nfunction newsletterEmail({locale='en', direction='ltr', subject='', preheader='', heading='', content='', ctaLabel='', ctaUrl='', footer=''} = {}) {\n  const e = newsletterEscape, c = NEWSLETTER_CONFIG;\n  const language = /^[a-z]{2}(?:-[a-z]{2})?$/i.test(locale) ? locale : 'en';\n  const logo = c.logo_url && newsletterCtaAllowed(c.logo_url)\n    ? `<img src=\"${e(c.logo_url)}\" width=\"40\" height=\"40\" alt=\"\" style=\"display:block;width:40px;height:40px;border:0\">`\n    : '<table role=\"presentation\" width=\"40\" height=\"40\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" bgcolor=\"#2454d6\" style=\"border-radius:9px;color:#fff;font:700 27px/40px Arial,sans-serif\">&#9993;</td></tr></table>';\n  const button = ctaLabel && newsletterCtaAllowed(ctaUrl) ? `<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" style=\"padding:12px 0 4px\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td bgcolor=\"#2454d6\" style=\"border-radius:8px;mso-padding-alt:14px 24px\"><a data-newsletter-cta href=\"${e(ctaUrl)}\" style=\"display:inline-block;padding:14px 24px;border:1px solid #2454d6;border-radius:8px;background:#2454d6;color:#fff;font:700 15px/22px Arial,sans-serif;text-decoration:none\">${e(ctaLabel)}</a></td></tr></table></td></tr></table>` : '';\n  return `<!doctype html><html lang=\"${e(language)}\" dir=\"${direction==='rtl'?'rtl':'ltr'}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><title>${e(subject)}</title><style>@media only screen and (max-width:480px){.newsletter-email-outer{padding:16px 10px!important}.newsletter-email-pad{padding:24px 20px!important}.newsletter-email-heading{font-size:25px!important;line-height:32px!important}}</style></head><body style=\"margin:0;padding:0;background:#f5f7fb;color:#101623;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all\">${e(preheader)}</div><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" bgcolor=\"#f5f7fb\"><tr><td class=\"newsletter-email-outer\" align=\"center\" style=\"padding:32px 12px\"><!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\"><tr><td><![endif]--><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;table-layout:fixed;background:#fff;border:1px solid #d7dee8;border-radius:12px\"><tr><td class=\"newsletter-email-pad\" style=\"padding:24px 32px;border-bottom:1px solid #d7dee8\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td width=\"40\"><a href=\"${e(c.site_url)}\" style=\"text-decoration:none\">${logo}</a></td><td style=\"padding-left:12px;font:700 23px/30px Arial,sans-serif\"><a href=\"${e(c.site_url)}\" style=\"color:#101623;text-decoration:none\">${e(c.brand_name)}</a></td></tr></table></td></tr><tr><td class=\"newsletter-email-pad\" style=\"padding:32px;color:#344054;font:16px/26px Arial,sans-serif;overflow-wrap:anywhere\">${heading?`<h1 class=\"newsletter-email-heading\" style=\"margin:0 0 22px;color:#101623;font-size:28px;line-height:36px\">${e(heading)}</h1>`:''}${content}${button}</td></tr><tr><td data-newsletter-footer class=\"newsletter-email-pad\" style=\"padding:22px 32px;border-top:1px solid #d7dee8;background:#f5f7fb;color:#667085;font:12px/20px Arial,sans-serif;text-align:center\"><p style=\"margin:0 0 8px\">${e(c.brand_name)} · <a href=\"${e(c.site_url)}\" style=\"color:#667085\">${e(newsletterHttpsParts(c.site_url)?.hostname || '')}</a></p>${footer}</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;\n}\n\nconst token=String($json.query?.token||'');\nif(!/^[a-f0-9]{64}$/.test(token))throw new Error('Invalid unsubscribe token.');\nconst action='?token='+token;\nreturn [{json:{html:'<!doctype html><html><head><meta name=\"referrer\" content=\"no-referrer\"></head><body style=\"font:16px/1.6 Arial,sans-serif;max-width:520px;margin:60px auto;padding:24px\"><h1>'+newsletterEscape(NEWSLETTER_CONFIG.brand_name)+'</h1><p>Confirm you want to unsubscribe from marketing emails.</p><form method=\"post\" action=\"'+action+'\"><button type=\"submit\" style=\"padding:14px 24px\">Unsubscribe</button></form></body></html>'}}];"
+      },
+      "name": "Unsubscribe confirmation",
+      "id": "c21bc479-b6ce-4969-8252-f9021a1729f3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex, nofollow"
+              },
+              {
+                "name": "X-Frame-Options",
+                "value": "DENY"
+              },
+              {
+                "name": "Content-Security-Policy",
+                "value": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Show unsubscribe page",
+      "id": "a2e167dc-18ad-424d-9232-f2dc815a606c",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1536,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000004",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1056,
+        576
+      ],
+      "id": "5a9b3450-5843-4e70-89c8-80279f54046c",
+      "name": "Find unsubscribe token",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst request=$('Newsletter unsubscribe').first().json;\nconst token=String(request.query?.token||'');\nif(!/^[a-f0-9]{64}$/.test(token))throw new Error('Invalid unsubscribe token.');\nconst value=(row,key,label,type='rich_text')=>row.properties?(type==='email'?row.properties[label]?.email:(row.properties[label]?.[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('')):row[key];\nconst matches=$input.all().map(i=>i.json).filter(r=>value(r,'unsubscribe_token','Token disiscrizione')===token);\nif(matches.length!==1)throw new Error('Unsubscribe link not found.');\nconst d=matches[0],contactId=value(d,'contact_id','ID contatto'), email=String(value(d,'email','Email','email')||'').trim().toLowerCase();\nconst issuedAt=value(d,'claimed_at','Prenotato il');\nif(!contactId||!email||!Number.isFinite(Date.parse(issuedAt)))throw new Error('Historical link cannot be verified. Use Your Newsletter account marketing preferences.');\nreturn [{json:{contact_id:contactId,email,_issued_at:issuedAt,_token:token}}];"
+      },
+      "name": "Validate unsubscribe token",
+      "id": "6c366742-a40a-40da-b0a0-0de7f7e96a40",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction marketingItems(items){return items.map(item=>{const page=item.json,p=page.properties;if(!p)return item;const labels={\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]};const row=Object.fromEntries(Object.entries(labels).map(([k,[label,type]])=>[k,['title','rich_text'].includes(type)?(p[label]?.[type]||[]).map(t=>t.plain_text??t.text?.content??'').join(''):p[label]?.[type]??'']));return {...item,json:{...row,_notion_page_id:page.id}};});}\n\nconst link=$('Validate unsubscribe token').first().json;\nconst rows=marketingItems($input.all()).map(i=>i.json).filter(r=>r.contact_id===link.contact_id);\nif(rows.length!==1||!rows[0]._notion_page_id)throw new Error('Contatto mancante o duplicato per disiscrizione.');\nconst contact=rows[0];\nif(contact.email!==link.email||!Number.isFinite(Date.parse(contact.consent_at))||Date.parse(contact.consent_at)>Date.parse(link._issued_at))throw new Error('This link predates the current consent. Use Your Newsletter account marketing preferences.');\nreturn [{json:{_command:{version:1,action:'revoke_consent',contactId:contact.contact_id,email:link.email,consentAt:contact.consent_at,eventId:'legacy:'+link._token,occurredAt:new Date().toISOString(),reason:'unsubscribe'}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        576
+      ],
+      "id": "f768cfc2-1c16-4624-af9b-5cb2ce717cf4",
+      "name": "Save unsubscribe",
+      "notes": "Prepare only the provided properties and preserve other Notion fields. Never retry an uncertain create automatically."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction newsletterEscape(value) {\n  return String(value ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n}\nfunction newsletterHttpsParts(value) {\n  if (typeof value !== 'string' || /[\\s<>\"'\\\\]/.test(value)) return null;\n  const match = /^(https:\\/\\/([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::([0-9]{1,5}))?)([/?#][\\s\\S]*)?$/i.exec(value);\n  if (!match || match[3] && (Number(match[3]) < 1 || Number(match[3]) > 65535)) return null;\n  return {origin:match[1].toLowerCase(),hostname:match[2].toLowerCase(),suffix:match[4] || ''};\n}\nfunction newsletterCtaAllowed(value) {\n  const u = newsletterHttpsParts(value);\n  return !!u && NEWSLETTER_CONFIG.cta_origins.some(origin => origin.toLowerCase() === u.origin);\n}\nfunction newsletterCapabilityAllowed(value) {\n  const base = NEWSLETTER_CONFIG.public_unsubscribe_url;\n  return !!newsletterHttpsParts(base) && !/[?#]/.test(base) && typeof value === 'string' &&\n    value.startsWith(base + '?token=') && /^[a-f0-9]{64}$/.test(value.slice(base.length + 7));\n}\nfunction assertPublicMarketingContent(value, capabilityUrl) {\n  let text = String(value || '').replace(/&#(x[0-9a-f]+|[0-9]+);?/gi, (_, n) => {\n    const code = parseInt(n[0].toLowerCase() === 'x' ? n.slice(1) : n, n[0].toLowerCase() === 'x' ? 16 : 10);\n    return code <= 0x10ffff ? String.fromCodePoint(code) : '';\n  }).replace(/&(amp|colon|sol|period|tab|newline);/gi, (_, n) => ({amp:'&',colon:':',sol:'/',period:'.',tab:'\\t',newline:'\\n'}[n.toLowerCase()]));\n  for (let i = 0; i < 2; i++) text = text.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));\n  if (capabilityUrl && newsletterCapabilityAllowed(capabilityUrl)) text = text.split(capabilityUrl).join('');\n  const internal = /(?:\\/webhook(?:-test)?\\/|\\b(?:localhost|[a-z0-9.-]+\\.(?:local|internal)|home\\.arpa)\\b|\\b(?:0|10|127)\\.(?:\\d{1,3}\\.){2}\\d{1,3}\\b|\\b169\\.254\\.\\d{1,3}\\.\\d{1,3}\\b|\\b192\\.168\\.\\d{1,3}\\.\\d{1,3}\\b|\\b172\\.(?:1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}\\b|\\[(?:::1|f[cd][a-f0-9:]+|fe[89ab][a-f0-9:]+)\\])/i;\n  const credential = /(?:NEWSLETTER_API_KEY|MARKETING_WEBHOOK_URL|\\bBearer\\s+[a-z0-9._~+\\/-]{16,}|\\bre_[a-z0-9_]{24,}\\b|\\b(?:sk_live_|sk_test_|sk-proj-|sk-)[a-z0-9_-]{16,}\\b|https?:\\/\\/[^\\s\\/<>\"']+@|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/i;\n  const privateDomain = NEWSLETTER_CONFIG.private_domains.some(domain => {\n    const escaped = domain.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    return new RegExp('(?:^|[^a-z0-9-])(?:[a-z0-9-]+\\\\.)*' + escaped + '(?:$|[^a-z0-9.-])', 'i').test(text);\n  });\n  if (internal.test(text) || credential.test(text) || /\\b[a-f0-9]{64}\\b/i.test(text) || privateDomain)\n    throw new Error('Marketing content contains private infrastructure or credential-like data. Review the template.');\n}\nfunction newsletterEmail({locale='en', direction='ltr', subject='', preheader='', heading='', content='', ctaLabel='', ctaUrl='', footer=''} = {}) {\n  const e = newsletterEscape, c = NEWSLETTER_CONFIG;\n  const language = /^[a-z]{2}(?:-[a-z]{2})?$/i.test(locale) ? locale : 'en';\n  const logo = c.logo_url && newsletterCtaAllowed(c.logo_url)\n    ? `<img src=\"${e(c.logo_url)}\" width=\"40\" height=\"40\" alt=\"\" style=\"display:block;width:40px;height:40px;border:0\">`\n    : '<table role=\"presentation\" width=\"40\" height=\"40\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" bgcolor=\"#2454d6\" style=\"border-radius:9px;color:#fff;font:700 27px/40px Arial,sans-serif\">&#9993;</td></tr></table>';\n  const button = ctaLabel && newsletterCtaAllowed(ctaUrl) ? `<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" style=\"padding:12px 0 4px\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td bgcolor=\"#2454d6\" style=\"border-radius:8px;mso-padding-alt:14px 24px\"><a data-newsletter-cta href=\"${e(ctaUrl)}\" style=\"display:inline-block;padding:14px 24px;border:1px solid #2454d6;border-radius:8px;background:#2454d6;color:#fff;font:700 15px/22px Arial,sans-serif;text-decoration:none\">${e(ctaLabel)}</a></td></tr></table></td></tr></table>` : '';\n  return `<!doctype html><html lang=\"${e(language)}\" dir=\"${direction==='rtl'?'rtl':'ltr'}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><title>${e(subject)}</title><style>@media only screen and (max-width:480px){.newsletter-email-outer{padding:16px 10px!important}.newsletter-email-pad{padding:24px 20px!important}.newsletter-email-heading{font-size:25px!important;line-height:32px!important}}</style></head><body style=\"margin:0;padding:0;background:#f5f7fb;color:#101623;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all\">${e(preheader)}</div><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" bgcolor=\"#f5f7fb\"><tr><td class=\"newsletter-email-outer\" align=\"center\" style=\"padding:32px 12px\"><!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\"><tr><td><![endif]--><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;table-layout:fixed;background:#fff;border:1px solid #d7dee8;border-radius:12px\"><tr><td class=\"newsletter-email-pad\" style=\"padding:24px 32px;border-bottom:1px solid #d7dee8\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td width=\"40\"><a href=\"${e(c.site_url)}\" style=\"text-decoration:none\">${logo}</a></td><td style=\"padding-left:12px;font:700 23px/30px Arial,sans-serif\"><a href=\"${e(c.site_url)}\" style=\"color:#101623;text-decoration:none\">${e(c.brand_name)}</a></td></tr></table></td></tr><tr><td class=\"newsletter-email-pad\" style=\"padding:32px;color:#344054;font:16px/26px Arial,sans-serif;overflow-wrap:anywhere\">${heading?`<h1 class=\"newsletter-email-heading\" style=\"margin:0 0 22px;color:#101623;font-size:28px;line-height:36px\">${e(heading)}</h1>`:''}${content}${button}</td></tr><tr><td data-newsletter-footer class=\"newsletter-email-pad\" style=\"padding:22px 32px;border-top:1px solid #d7dee8;background:#f5f7fb;color:#667085;font:12px/20px Arial,sans-serif;text-align:center\"><p style=\"margin:0 0 8px\">${e(c.brand_name)} · <a href=\"${e(c.site_url)}\" style=\"color:#667085\">${e(newsletterHttpsParts(c.site_url)?.hostname || '')}</a></p>${footer}</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;\n}\n\nif($json.accepted!==true)throw new Error('Firestore revocation was not acknowledged.');\nconst stale=$json.reason==='stale_or_missing_contact';\nif($json.changed!==true&&!['already_revoked','stale_or_missing_contact'].includes($json.reason))throw new Error('Unexpected revocation receipt.');\nconst message=stale?'This link is no longer current. Manage marketing preferences in your account.':'You are unsubscribed from marketing emails. Your preference is saved.';\nreturn [{json:{html:'<!doctype html><html><head><meta name=\"referrer\" content=\"no-referrer\"></head><body style=\"font:16px/1.6 Arial,sans-serif;max-width:520px;margin:60px auto;padding:24px\"><h1>'+newsletterEscape(NEWSLETTER_CONFIG.brand_name)+'</h1><p>'+message+'</p></body></html>'}}];"
+      },
+      "name": "Unsubscribe result",
+      "id": "2dd63b7b-46d8-4fbf-bc30-470173194b5b",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex, nofollow"
+              },
+              {
+                "name": "X-Frame-Options",
+                "value": "DENY"
+              },
+              {
+                "name": "Content-Security-Policy",
+                "value": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Confirm unsubscribe",
+      "id": "a51b602c-fb53-4820-b868-9f9b69d33b44",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3936,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "00000000-0000-4000-8000-000000000003"
+        },
+        "returnAll": true,
+        "filterType": "json",
+        "filterJson": "={{ JSON.stringify({ property: \"ID contatto\", title: { equals: $json.contact_id } }) }}",
+        "simple": false,
+        "options": {}
+      },
+      "id": "901e498f-50cd-498f-b0f1-09f47c9e9eae",
+      "name": "Find unsubscribe contact",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2016,
+        576
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json._notion_page_id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "type": "email",
+              "emailValue": "={{ $json.email || '' }}"
+            },
+            {
+              "key": "Lingua|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.locale ?? '') }}"
+            },
+            {
+              "key": "Consenso|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.consent === true || String($json.consent).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Consenso il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_at ?? '') }}"
+            },
+            {
+              "key": "Fonte consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_source ?? '') }}"
+            },
+            {
+              "key": "Versione consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_version ?? '') }}"
+            },
+            {
+              "key": "Creato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.created_at ?? '') }}"
+            },
+            {
+              "key": "Ultima attività|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_active_at ?? '') }}"
+            },
+            {
+              "key": "Pagina vuota|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.page_empty === true || String($json.page_empty).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Piano|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.plan ?? '') }}"
+            },
+            {
+              "key": "Bloccato|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.suppressed === true || String($json.suppressed).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Motivo blocco|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.suppression_reason ?? '') }}"
+            },
+            {
+              "key": "Eliminato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.deleted_at ?? '') }}"
+            },
+            {
+              "key": "Aggiornato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.updated_at ?? '') }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "id": "e9dd61ef-2467-4780-9a89-9d4b05756b59",
+      "name": "Notion · Upsert contact",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        3888,
+        -1152
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json._notion_page_id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "type": "email",
+              "emailValue": "={{ $json.email || '' }}"
+            },
+            {
+              "key": "Lingua|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.locale ?? '') }}"
+            },
+            {
+              "key": "Consenso|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.consent === true || String($json.consent).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Consenso il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_at ?? '') }}"
+            },
+            {
+              "key": "Fonte consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_source ?? '') }}"
+            },
+            {
+              "key": "Versione consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_version ?? '') }}"
+            },
+            {
+              "key": "Creato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.created_at ?? '') }}"
+            },
+            {
+              "key": "Ultima attività|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_active_at ?? '') }}"
+            },
+            {
+              "key": "Pagina vuota|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.page_empty === true || String($json.page_empty).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Piano|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.plan ?? '') }}"
+            },
+            {
+              "key": "Bloccato|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.suppressed === true || String($json.suppressed).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Motivo blocco|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.suppression_reason ?? '') }}"
+            },
+            {
+              "key": "Eliminato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.deleted_at ?? '') }}"
+            },
+            {
+              "key": "Aggiornato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.updated_at ?? '') }}"
+            },
+            {
+              "key": "Ultima email marketing|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_marketing_at ?? '') }}"
+            },
+            {
+              "key": "Invii legacy|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.legacy_sent ?? '{}') }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "id": "cc6f0b6b-4a5a-4763-81fb-98474b4816de",
+      "name": "Notion · Upsert SaaS marketing contacts",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        3952,
+        -640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b30061a-a5ba-4d64-b8dc-ffb27196d1b1",
+              "leftValue": "={{ $json._stale_event === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Event already applied?",
+      "id": "6a1ebee9-7134-46cb-a820-61b16b5dd607",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2928,
+        -1008
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fe5af66c-323c-4d94-8681-2e335c63730d",
+              "leftValue": "={{ Boolean($json._notion_page_id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Contact already exists?",
+      "id": "f2884726-3170-4525-8f9e-fa5181d96150",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3408,
+        -1008
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000003",
+          "mode": "id"
+        },
+        "title": "={{ $json.contact_id }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "type": "email",
+              "emailValue": "={{ $json.email || '' }}"
+            },
+            {
+              "key": "Lingua|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.locale ?? '') }}"
+            },
+            {
+              "key": "Consenso|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.consent === true || String($json.consent).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Consenso il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_at ?? '') }}"
+            },
+            {
+              "key": "Fonte consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_source ?? '') }}"
+            },
+            {
+              "key": "Versione consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_version ?? '') }}"
+            },
+            {
+              "key": "Creato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.created_at ?? '') }}"
+            },
+            {
+              "key": "Ultima attività|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_active_at ?? '') }}"
+            },
+            {
+              "key": "Pagina vuota|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.page_empty === true || String($json.page_empty).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Piano|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.plan ?? '') }}"
+            },
+            {
+              "key": "Bloccato|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.suppressed === true || String($json.suppressed).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Motivo blocco|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.suppression_reason ?? '') }}"
+            },
+            {
+              "key": "Eliminato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.deleted_at ?? '') }}"
+            },
+            {
+              "key": "Aggiornato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.updated_at ?? '') }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "name": "Notion · Create contact",
+      "id": "449e5775-222c-4be3-ad16-5f946399b637",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        3888,
+        -864
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Process one contact at a time",
+      "id": "83bcf3dc-1a90-4f16-96a8-016ef044c06e",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2992,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10e3a5fc-e7d9-4191-8401-80f827d6aac4",
+              "leftValue": "={{ Boolean($json._notion_page_id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Profile exists in Notion?",
+      "id": "7e822959-9dc3-4724-a79d-e015d25fbf5c",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3424,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000003",
+          "mode": "id"
+        },
+        "title": "={{ $json.contact_id }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "type": "email",
+              "emailValue": "={{ $json.email || '' }}"
+            },
+            {
+              "key": "Lingua|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.locale ?? '') }}"
+            },
+            {
+              "key": "Consenso|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.consent === true || String($json.consent).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Consenso il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_at ?? '') }}"
+            },
+            {
+              "key": "Fonte consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_source ?? '') }}"
+            },
+            {
+              "key": "Versione consenso|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.consent_version ?? '') }}"
+            },
+            {
+              "key": "Creato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.created_at ?? '') }}"
+            },
+            {
+              "key": "Ultima attività|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_active_at ?? '') }}"
+            },
+            {
+              "key": "Pagina vuota|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.page_empty === true || String($json.page_empty).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Piano|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.plan ?? '') }}"
+            },
+            {
+              "key": "Bloccato|checkbox",
+              "type": "checkbox",
+              "checkboxValue": "={{ $json.suppressed === true || String($json.suppressed).toLowerCase() === 'true' }}"
+            },
+            {
+              "key": "Motivo blocco|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.suppression_reason ?? '') }}"
+            },
+            {
+              "key": "Eliminato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.deleted_at ?? '') }}"
+            },
+            {
+              "key": "Aggiornato il|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.updated_at ?? '') }}"
+            },
+            {
+              "key": "Ultima email marketing|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.last_marketing_at ?? '') }}"
+            },
+            {
+              "key": "Invii legacy|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ String($json.legacy_sent ?? '{}') }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "name": "Notion · Create SaaS profile",
+      "id": "7d0f6531-b590-4412-b36b-e62ba27d6924",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        3952,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "name": "Wait for Notion rate limit",
+      "id": "00b1c616-9c7f-41f7-81c0-0f04bca49ba6",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4432,
+        -432
+      ],
+      "webhookId": "6f3ad40a-8260-5a25-b6ce-26182251dac9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/api/integrations/marketing",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json._command }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "5e91bbc1-37d3-4028-8590-6c6af856a221",
+      "name": "Revoke legacy consent in Firestore",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2976,
+        576
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Shared Header Auth credential. Backend owns Firestore consent; errors stop this branch. No secret in expressions."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/api/integrations/marketing",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json._command }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "6a75c7d1-dc23-41a2-9b6e-bfd491cf3fb5",
+      "name": "Revoke provider consent in Firestore",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3456,
+        960
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Shared Header Auth credential. Backend owns Firestore consent; errors stop this branch. No secret in expressions."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nif($json.accepted!==true||($json.changed!==true&&!['already_revoked','stale_or_missing_contact'].includes($json.reason)))throw new Error('Firestore suppression was not acknowledged.');\nreturn [{json:{accepted:true,changed:$json.changed===true,reason:$json.reason||'revoked',projection:'next Firestore sync'}}];"
+      },
+      "id": "aaa6eca2-d061-473d-bc69-dfd41bd65108",
+      "name": "Confirm canonical suppression",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3936,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b30061a-a5ba-4d64-b8dc-ffb27196d1b1",
+              "leftValue": "={{ $('Normalize contact event').first().json._action === 'deleted' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "efbf6617-cc24-47d8-8b61-2458be9061ac",
+      "name": "Account deletion event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        -1296
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000004",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        -1440
+      ],
+      "id": "c30a2954-afb2-4b8c-85e9-7de9f240b868",
+      "name": "Load deletion deliveries",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000001",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2992,
+        -1472
+      ],
+      "id": "aab6afe9-1ce2-4525-b7c7-0eff0b9a3607",
+      "name": "Load deletion campaigns",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "notes": "Read Notion records; Code nodes map their properties. No spreadsheet dependency."
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst event=$('Normalize contact event').first().json;\nif(event._action!=='deleted'||!/^[-\\w:]{1,128}$/.test(event.contact_id))throw new Error('A canonical account-deletion event is required.');\nconst text=p=>(p?.title||p?.rich_text||[]).map(t=>t.plain_text??t.text?.content??'').join('');\nconst writes=[];\nfor(const page of [...$('Load contact event state').all(),...$('Load deletion deliveries').all()].map(i=>i.json)){\n if(text(page.properties?.['ID contatto'])!==event.contact_id)continue;\n if(!/^[a-f0-9-]{36}$/.test(page.id))throw new Error('Invalid deletion page ID.');\n const properties={};\n for(const [name,p] of Object.entries(page.properties)){\n  const type=p.type||Object.keys(p).find(k=>['title','rich_text','email','url','phone_number','select','multi_select','date','number','checkbox','relation'].includes(k));\n  if(type==='title')properties[name]={title:[{text:{content:'Deleted '+page.id}}]};\n  else if(['rich_text','multi_select','relation'].includes(type))properties[name]={[type]:[]};\n  else if(['email','url','phone_number','select','date','number'].includes(type))properties[name]={[type]:null};\n  else if(type==='checkbox')properties[name]={checkbox:false};\n }\n writes.push({json:{_notion_target_id:page.id,_notion_body:{properties,archived:true}}});\n}\nfor(const {json:page} of $input.all()){\n const raw=text(page.properties?.['Pubblico confermato']);if(!raw)continue;\n let ids;try{ids=JSON.parse(raw);}catch{throw new Error('Invalid campaign audience; account cleanup cannot be confirmed.');}\n if(!Array.isArray(ids))throw new Error('Invalid campaign audience.');\n if(!ids.includes(event.contact_id))continue;\n const value=JSON.stringify(ids.filter(id=>id!==event.contact_id)),rich_text=[];\n for(let i=0;i<value.length;i+=1900)rich_text.push({text:{content:value.slice(i,i+1900)}});\n writes.push({json:{_notion_target_id:page.id,_notion_body:{properties:{'Pubblico confermato':{rich_text}}}}});\n}\nreturn writes.length?writes:[{json:{_nothing_to_erase:true}}];"
+      },
+      "id": "294c4187-bdad-4fd2-971a-b5c710c480b2",
+      "name": "Prepare marketing erasure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        -1472
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b30061a-a5ba-4d64-b8dc-ffb27196d1b1",
+              "leftValue": "={{ !$json._nothing_to_erase }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "06785d79-877e-4ab0-a68c-59dea96e8ea7",
+      "name": "Marketing data exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3536,
+        -1472
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ \"https://api.notion.com/v1/pages/\" + $json._notion_target_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json._notion_body }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 450
+            }
+          },
+          "lowercaseHeaders": false,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "ed29fba4-866b-454e-9d2c-399e2973dee9",
+      "name": "Notion · Erase marketing data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3808,
+        -1488
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst replies=$input.all(),expected=$('Prepare marketing erasure').all();\nconst text=parts=>(parts||[]).map(t=>t.plain_text??t.text?.content??'').join('');\nif(replies.length!==expected.length)throw new Error('Incomplete marketing cleanup.');\nfor(let i=0;i<expected.length;i++){\n const want=expected[i].json,got=replies[i].json;\n if(got.id!==want._notion_target_id||(want._notion_body.archived&&got.archived!==true))throw new Error('Notion did not confirm account-data cleanup.');\n for(const [name,p] of Object.entries(want._notion_body.properties)){\n  const type=Object.keys(p)[0],value=got.properties?.[name]?.[type];\n  if(['title','rich_text'].includes(type)?text(value)!==text(p[type]):JSON.stringify(value)!==JSON.stringify(p[type]))throw new Error('Notion did not confirm cleared marketing properties.');\n }\n}\nreturn [{json:{erased:true}}];"
+      },
+      "id": "46704f00-c3b3-4d64-9771-d473c2310c73",
+      "name": "Confirm marketing erasure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        -1488
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {accepted:true, deleted:true, contactId:$(\"Normalize contact event\").first().json.contact_id} }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "b9eca785-362d-475e-89e7-443b545eedd0",
+      "name": "Account cleanup response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4352,
+        -1488
+      ]
+    },
+    {
+      "parameters": {
+        "postProcessAction": "nothing",
+        "format": "raw",
+        "options": {
+          "customEmailConfig": "[[\"HEADER\",\"Content-Type\",\"multipart/report\"]]",
+          "forceReconnect": 30,
+          "trackLastMessageId": true
+        }
+      },
+      "id": "fe8a8b9e-b37e-424a-b2fb-f48af8df903b",
+      "name": "Receive newsletter delivery reports",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtMinute": 41
+            }
+          ]
+        }
+      },
+      "id": "c43a0615-6d66-4632-8fe1-3e6ac4343032",
+      "name": "Recover pending newsletter bounces",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        1776
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "00000000-0000-4000-8000-000000000004",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "id": "4074935d-7c0e-45d7-ad92-f19c3503abbd",
+      "name": "Read newsletter bounce ledger",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        848,
+        1424
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst messageId = value => String(value || '').trim().replace(/^<|>$/g, '');\nconst email = value => typeof value === 'string' && /^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$/.test(value);\nfunction deliveryReports(raw, now = new Date().toISOString()) {\n  if (typeof raw !== 'string' || raw.length > 1_000_000) return [];\n  if (!raw.includes('\\n') && /^[A-Za-z0-9_+/=-]+$/.test(raw)) raw = Buffer.from(raw, 'base64url').toString('utf8');\n  const parts = raw.replace(/\\r\\n/g, '\\n').split(/\\n--[^\\n]{1,200}\\n/).map(part => {\n    const at = part.indexOf('\\n\\n');\n    if (at < 0) return null;\n    const headers = part.slice(0, at).replace(/\\n[ \\t]+/g, ' ');\n    let body = part.slice(at + 2);\n    if (/^content-transfer-encoding:\\s*base64\\s*$/im.test(headers)) body = Buffer.from(body.replace(/\\s/g, ''), 'base64').toString('utf8');\n    if (/^content-transfer-encoding:\\s*quoted-printable\\s*$/im.test(headers)) body = body.replace(/=\\n/g, '').replace(/=([a-f0-9]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));\n    return { headers, body };\n  }).filter(Boolean);\n  const reports = parts.filter(part => /^content-type:\\s*message\\/delivery-status(?:\\s*;|\\s*$)/im.test(part.headers));\n  const originals = parts.filter(part => /^content-type:\\s*(?:message\\/rfc822|text\\/rfc822-headers)(?:\\s*;|\\s*$)/im.test(part.headers));\n  const ids = [...new Set([\n    ...reports.flatMap(part => [...part.body.matchAll(/^original-message-id:\\s*(<[^<>\\s]{1,250}>)\\s*$/gim)].map(match => match[1])),\n    ...originals.flatMap(part => [...part.body.split('\\n\\n')[0].replace(/\\n[ \\t]+/g, ' ').matchAll(/^message-id:\\s*(<[^<>\\s]{1,250}>)\\s*$/gim)].map(match => match[1]))\n  ].map(messageId))];\n  if (ids.length !== 1 || !reports.length) return [];\n  const result = [];\n  for (const report of reports) for (const block of report.body.split(/\\n\\s*\\n/)) {\n    const field = name => block.replace(/\\n[ \\t]+/g, ' ').match(new RegExp('^' + name + ':\\\\s*([^\\\\n]+)', 'im'))?.[1].trim();\n    const recipient = field('final-recipient')?.match(/^rfc822\\s*;\\s*([^\\s<>]+)$/i)?.[1].toLowerCase();\n    const status = field('status');\n    if (!email(recipient) || field('action')?.toLowerCase() !== 'failed' || !/^5\\.\\d{1,3}\\.\\d{1,3}$/.test(status || '')) continue;\n    let hash = 2166136261;\n    for (const character of ids[0] + '\\0' + recipient + '\\0' + status) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;\n    result.push({ provider_id: ids[0], email: recipient, status, diagnostic: String(field('diagnostic-code') || '').slice(0, 400), eventId: 'dsn:' + hash.toString(16), occurredAt: now });\n  }\n  return result;\n}\nfunction bounceWork(pages, reports, recover = false) {\n  const text = (row, key) => (row.properties[key]?.rich_text || []).map(part => part.plain_text ?? part.text?.content ?? '').join('');\n  const deliveries = pages.filter(page => page?.id && page.object === 'page' && page.properties).map(page => ({\n    id: page.id, state: page.properties.Stato?.select?.name, provider: messageId(text(page, 'ID provider')),\n    email: page.properties.Email?.email?.toLowerCase(), token: text(page, 'Token disiscrizione'), error: text(page, 'Errore')\n  }));\n  const work = [];\n  for (const row of deliveries) {\n    if (row.state !== 'sent' || !row.provider || !email(row.email) || !/^[a-f0-9]{64}$/.test(row.token)) continue;\n    let report;\n    if (recover) {\n      if (!row.error.startsWith('smtp-bounce:pending:')) continue;\n      try { report = JSON.parse(row.error.slice('smtp-bounce:pending:'.length)); } catch { continue; }\n    } else {\n      const matches = reports.filter(report => report.provider_id === row.provider && report.email === row.email);\n      if (matches.length !== 1 || row.error.startsWith('smtp-bounce:confirmed:')) continue;\n      report = { ...matches[0], previousError: row.error.slice(0, 600) };\n    }\n    if (!report || report.provider_id !== row.provider || report.email !== row.email || !/^5\\.\\d{1,3}\\.\\d{1,3}$/.test(report.status || '') || !/^dsn:[a-f0-9]{1,8}$/.test(report.eventId || '') || !Number.isFinite(Date.parse(report.occurredAt))) continue;\n    if (deliveries.filter(other => other.provider === row.provider && other.email === row.email).length !== 1) throw new Error('Ambiguous SMTP delivery; reconcile before applying bounce.');\n    work.push({ delivery_id: row.id, report, pending_error: 'smtp-bounce:pending:' + JSON.stringify(report), command: {\n      version: 1, action: 'revoke_delivery', token: row.token, email: row.email, reason: 'bounce', eventId: report.eventId, occurredAt: report.occurredAt\n    } });\n  }\n  return work.slice(0, 20);\n}\nconst mailboxTriggers=['Receive newsletter delivery reports','Receive newsletters mailbox delivery reports'];\nconst activeMailbox=mailboxTriggers.find(name=>$(name).isExecuted);\nconst reports=activeMailbox?$(activeMailbox).all().flatMap(item=>deliveryReports(item.json.raw)):[];\nreturn bounceWork($input.all().map(item=>item.json),reports,!activeMailbox).map(json=>({json,pairedItem:{item:0}}));"
+      },
+      "id": "d9e7786c-b191-4a25-8c5a-78b6930ecd8e",
+      "name": "Match permanent newsletter bounces",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.delivery_id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "={{ \"Errore|rich_text\" }}",
+              "type": "rich_text",
+              "textContent": "={{ $json.pending_error }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "id": "aac2a4e3-bbc1-4155-a86f-49ad08f455d9",
+      "name": "Persist pending newsletter bounce",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1456,
+        1424
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/api/integrations/marketing",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Match permanent newsletter bounces\").item.json.command }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "a121ce9b-ac7d-4cf9-ba9d-3ca937b6df42",
+      "name": "Revoke bounced newsletter consent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1744,
+        1424
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const work=$(\"Match permanent newsletter bounces\").itemMatching(index).json;const receipt=item.json;if(receipt.accepted!==true||typeof receipt.changed!==\"boolean\")throw new Error(\"Canonical bounce unconfirmed; retain pending record.\");return {json:{delivery_id:work.delivery_id,outcome:\"smtp-bounce:confirmed:\"+JSON.stringify({...work.report,changed:receipt.changed,reason:receipt.reason||\"bounce\"})},pairedItem:{item:index}};});"
+      },
+      "id": "2fef2c40-a71d-422b-a743-8b6440ee364d",
+      "name": "Confirm newsletter bounce result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.delivery_id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "={{ \"Errore|rich_text\" }}",
+              "type": "rich_text",
+              "textContent": "={{ $json.outcome }}"
+            }
+          ]
+        },
+        "options": {},
+        "simple": false
+      },
+      "id": "385c73e1-97d5-40c4-ac8c-d041b33aab28",
+      "name": "Record newsletter bounce outcome",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        2352,
+        1424
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "getAll",
+        "projectId": "newsletter-project",
+        "collection": "workspaces",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        1584,
+        -432
+      ],
+      "id": "88f6479f-52e0-4a48-b9a6-a26a688efe70",
+      "name": "Load SaaS workspace plans",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "# Newsletter Consent Sync\n\n### How it works\nKeep a Notion contact directory aligned with canonical newsletter consent in Firestore. Authenticated account events and scheduled reconciliation create or update contacts in order. Separate branches validate unsubscribe links, conditionally revoke historical consent, erase marketing data for verified account deletions and reconcile permanent delivery failures from two IMAP mailboxes. Optional Resend callbacks handle provider suppressions. This workflow does not send newsletter campaigns; pair it with Newsletter Campaigns.\n\n### Setup\n1. Use the accompanying configuration package. Fill `config.json` from its example and run `python configure.py config.json --out configured` before importing the configured files.\n2. Set your Google Cloud project, Firestore collections, Notion data source IDs, public unsubscribe URL and webhook authentication. Adapt the supplied SaaS account, page and plan mappings to your records.\n3. Connect Notion, Firestore and both required IMAP credentials. The optional Resend branch requires `n8n-nodes-resend` and provider credentials; configure or remove unused branches.\n4. Implement the documented consent API contract. Its backend is required and is not included in this JSON.\n5. Keep triggers inactive until account ordering, unsubscribe renewal, account cleanup and bounce recovery have been tested with your backend and providers. These live acceptance tests have not been performed for the generic template.\n\n### Customization\nAdjust reconciliation schedules and mappings while preserving canonical consent, event ordering and retry receipts.",
+        "height": 544,
+        "width": 816,
+        "color": 1
+      },
+      "id": "0941998d-ad04-4893-906d-89c79be2a512",
+      "name": "[TPA] 00 Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -1696
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1a. Read canonical account events\n\nNormalize authenticated events and load contact state; route verified account deletions to cleanup.",
+        "height": 448,
+        "width": 1792,
+        "color": 7
+      },
+      "id": "4c5f44cd-44a1-4b55-b921-f4a95870d0bf",
+      "name": "[TPA] 01a Read account events",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -1488
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1b. Apply ordered contact state\n\nReject stale or ambiguous events. Create or update the matching Notion contact, then acknowledge confirmed writes.",
+        "height": 512,
+        "width": 2496,
+        "color": 7
+      },
+      "id": "45b6c9fd-a0e7-455c-a70d-de82c2e2864a",
+      "name": "[TPA] 01b Project ordered consent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        -1200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Verify account cleanup\n\nErase scoped marketing data and verify the writes; incomplete cleanup remains retryable.",
+        "height": 352,
+        "width": 2496,
+        "color": 7
+      },
+      "id": "d7ca89ae-9ef9-4463-9643-221a381c8f22",
+      "name": "[TPA] 02 Account erasure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        -1568
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Reconcile Firestore profiles\n\nProject changed canonical profiles serially while preserving delivery history and respecting Notion rate limits.",
+        "height": 592,
+        "width": 4416,
+        "color": 7
+      },
+      "id": "48df4eae-3838-47aa-aa27-7bdc5985d495",
+      "name": "[TPA] 03 Scheduled reconciliation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -656
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Honor historical unsubscribe links\n\nShow confirmation, validate the original delivery capability and verify conditional revocation; old links must not revoke renewed consent.",
+        "height": 672,
+        "width": 4416,
+        "color": 7
+      },
+      "id": "feb64a4b-0835-49cf-b020-60d9f91c4cee",
+      "name": "[TPA] 04 Historical unsubscribe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Apply historical suppression\n\nMatch signed events to known contacts and verify conditional revocation; ignore stale or unknown events.",
+        "height": 368,
+        "width": 4416,
+        "color": 7
+      },
+      "id": "a1b43dfe-227a-46e4-81b4-4b23dbb7cf76",
+      "name": "[TPA] 05 Historical Resend suppression",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Reconcile permanent SMTP bounces\n\nMatch delivery capabilities, persist pending metadata and verify canonical revocation; retry saved callbacks without resending email.",
+        "height": 656,
+        "width": 2272,
+        "color": 7
+      },
+      "id": "f88feb41-76f1-4f05-8817-de2e933b0d7a",
+      "name": "[TPA] 06 Permanent SMTP bounces",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Subscribe · Contact synchronization",
+        "height": 80,
+        "width": 4496,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        304,
+        -1696
+      ],
+      "id": "4a63c6eb-3a83-4a7a-8c9a-bd5702ee1608",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Unsubscribe · Consent revocation",
+        "height": 80,
+        "width": 4496,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        304,
+        32
+      ],
+      "id": "e9ef2a74-83f2-42fe-84a6-b97a5ac0e258",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "postProcessAction": "nothing",
+        "format": "raw",
+        "options": {
+          "customEmailConfig": "[[\"HEADER\",\"Content-Type\",\"multipart/report\"]]",
+          "forceReconnect": 30,
+          "trackLastMessageId": true
+        }
+      },
+      "id": "e1a5fdf5-51ad-42d4-b254-8bf19960e2a2",
+      "name": "Receive newsletters mailbox delivery reports",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        1600
+      ]
+    }
+  ],
+  "connections": {
+    "Contact events webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize contact event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize contact event": {
+      "main": [
+        [
+          {
+            "node": "Load contact event state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load contact event state": {
+      "main": [
+        [
+          {
+            "node": "Account deletion event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guard contact event order": {
+      "main": [
+        [
+          {
+            "node": "Event already applied?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resend events webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Resend event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Resend event": {
+      "main": [
+        [
+          {
+            "node": "Apply suppression?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply suppression?": {
+      "main": [
+        [
+          {
+            "node": "Load contacts for suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load contacts for suppression": {
+      "main": [
+        [
+          {
+            "node": "Prepare suppression update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare suppression update": {
+      "main": [
+        [
+          {
+            "node": "Known suppressed contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known suppressed contact?": {
+      "main": [
+        [
+          {
+            "node": "Revoke provider consent in Firestore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load SaaS marketing users": {
+      "main": [
+        [
+          {
+            "node": "Load SaaS page state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize SaaS marketing contacts": {
+      "main": [
+        [
+          {
+            "node": "Process one contact at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SaaS contact sync schedule": {
+      "main": [
+        [
+          {
+            "node": "Load SaaS marketing users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load existing sync contacts": {
+      "main": [
+        [
+          {
+            "node": "Normalize SaaS marketing contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load SaaS page state": {
+      "main": [
+        [
+          {
+            "node": "Load SaaS workspace plans",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribe confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find unsubscribe token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe confirmation": {
+      "main": [
+        [
+          {
+            "node": "Show unsubscribe page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find unsubscribe token": {
+      "main": [
+        [
+          {
+            "node": "Validate unsubscribe token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate unsubscribe token": {
+      "main": [
+        [
+          {
+            "node": "Find unsubscribe contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Revoke legacy consent in Firestore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe result": {
+      "main": [
+        [
+          {
+            "node": "Confirm unsubscribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find unsubscribe contact": {
+      "main": [
+        [
+          {
+            "node": "Save unsubscribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion · Upsert contact": {
+      "main": [
+        [
+          {
+            "node": "Contact sync response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion · Upsert SaaS marketing contacts": {
+      "main": [
+        [
+          {
+            "node": "Wait for Notion rate limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event already applied?": {
+      "main": [
+        [
+          {
+            "node": "Contact sync response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contact already exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact already exists?": {
+      "main": [
+        [
+          {
+            "node": "Notion · Upsert contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notion · Create contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion · Create contact": {
+      "main": [
+        [
+          {
+            "node": "Contact sync response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process one contact at a time": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Profile exists in Notion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile exists in Notion?": {
+      "main": [
+        [
+          {
+            "node": "Notion · Upsert SaaS marketing contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notion · Create SaaS profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion · Create SaaS profile": {
+      "main": [
+        [
+          {
+            "node": "Wait for Notion rate limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Notion rate limit": {
+      "main": [
+        [
+          {
+            "node": "Process one contact at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke legacy consent in Firestore": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribe result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke provider consent in Firestore": {
+      "main": [
+        [
+          {
+            "node": "Confirm canonical suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Account deletion event?": {
+      "main": [
+        [
+          {
+            "node": "Load deletion deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guard contact event order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load deletion deliveries": {
+      "main": [
+        [
+          {
+            "node": "Load deletion campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load deletion campaigns": {
+      "main": [
+        [
+          {
+            "node": "Prepare marketing erasure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare marketing erasure": {
+      "main": [
+        [
+          {
+            "node": "Marketing data exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing data exists?": {
+      "main": [
+        [
+          {
+            "node": "Notion · Erase marketing data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Account cleanup response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion · Erase marketing data": {
+      "main": [
+        [
+          {
+            "node": "Confirm marketing erasure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm marketing erasure": {
+      "main": [
+        [
+          {
+            "node": "Account cleanup response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive newsletter delivery reports": {
+      "main": [
+        [
+          {
+            "node": "Read newsletter bounce ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover pending newsletter bounces": {
+      "main": [
+        [
+          {
+            "node": "Read newsletter bounce ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read newsletter bounce ledger": {
+      "main": [
+        [
+          {
+            "node": "Match permanent newsletter bounces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match permanent newsletter bounces": {
+      "main": [
+        [
+          {
+            "node": "Persist pending newsletter bounce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist pending newsletter bounce": {
+      "main": [
+        [
+          {
+            "node": "Revoke bounced newsletter consent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke bounced newsletter consent": {
+      "main": [
+        [
+          {
+            "node": "Confirm newsletter bounce result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm newsletter bounce result": {
+      "main": [
+        [
+          {
+            "node": "Record newsletter bounce outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load SaaS workspace plans": {
+      "main": [
+        [
+          {
+            "node": "Load existing sync contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive newsletters mailbox delivery reports": {
+      "main": [
+        [
+          {
+            "node": "Read newsletter bounce ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "Europe/Rome",
+    "executionTimeout": 900
+  },
+  "nodeGroups": [],
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

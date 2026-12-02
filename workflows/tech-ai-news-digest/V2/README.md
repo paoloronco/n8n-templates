@@ -4,11 +4,11 @@
 
 Import [Tech_AI_Daily_Briefing-RSS-AI-Email-V2.json](Tech_AI_Daily_Briefing-RSS-AI-Email-V2.json).
 
-This is the exact JSON uploaded to n8n Creator Portal submission **#23696**. Paolo submitted it for human review; it is **in review**, not a newly published n8n listing.
+Creator Portal submission **#23696** is **Implement changes**. This file is the presentation candidate attached in Notion and selected in the open Creator Portal tab. It has not been resubmitted or published as a new n8n listing; Paolo reviews the canvas before any manual submission.
 
-Compared with the [V1 snapshot](../V1/README.md), the functional change is the future-date tolerance in `Rank Cluster and Check History`: one hour instead of approximately 14.3 days. The source also contains portable Google Sheets and SMTP configuration values and a setup-guide link in the overview note. The node set, connections and positions are unchanged between the source versions.
+The yellow overview is in the top-left corner and contains 226 words, with How it works, Setup and Customization sections. Personal credential bindings and workflow/instance metadata are absent from this export. The 48 node IDs, operational parameters, connections and settings are preserved from the reviewed source; the overview text, position and frame changed.
 
-The JSON bytes are unchanged from the canonical file submitted to the Creator Portal. No AI-generated sticky-note rewrite has been applied.
+V2 retains the one-hour future-date tolerance in `Rank Cluster and Check History`. The [published V1 snapshot](../V1/README.md) and unversioned export remain distinct files.
 
 ## Quick overview
 

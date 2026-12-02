@@ -1,0 +1,29 @@
+{
+  "brand_name": "Your Newsletter",
+  "site_url": "https://example.com",
+  "cta_url": "https://example.com/news",
+  "cta_origins": [
+    "https://example.com"
+  ],
+  "logo_url": "",
+  "sender_email": "newsletter@example.com",
+  "reply_to": "newsletter@example.com",
+  "archive_email": "",
+  "marketing_api_url": "https://example.com/api/integrations/marketing",
+  "public_unsubscribe_url": "https://example.com/api/marketing/unsubscribe",
+  "private_domains": [
+    "automation.example.com"
+  ],
+  "firestore_project": "newsletter-project",
+  "users_collection": "users",
+  "pages_collection": "pages",
+  "workspaces_collection": "workspaces",
+  "notion_sources": {
+    "Campaigns": "00000000-0000-4000-8000-000000000001",
+    "Settings": "00000000-0000-4000-8000-000000000002",
+    "Contacts": "00000000-0000-4000-8000-000000000003",
+    "Deliveries": "00000000-0000-4000-8000-000000000004",
+    "Rules": "00000000-0000-4000-8000-000000000005",
+    "Templates": "00000000-0000-4000-8000-000000000006"
+  }
+}

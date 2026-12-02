@@ -1,0 +1,410 @@
+{
+  "Campaigns": {
+    "campaign_id": [
+      "ID campagna",
+      "rich_text"
+    ],
+    "status": [
+      "Stato",
+      "select"
+    ],
+    "scheduled_at": [
+      "Data invio",
+      "date"
+    ],
+    "subject": [
+      "Oggetto",
+      "rich_text"
+    ],
+    "body_text": [
+      "Testo email",
+      "rich_text"
+    ],
+    "cta_label": [
+      "Testo pulsante",
+      "rich_text"
+    ],
+    "cta_url": [
+      "Link pulsante",
+      "url"
+    ],
+    "segment": [
+      "Segmento",
+      "select"
+    ],
+    "locale": [
+      "Lingua",
+      "select"
+    ],
+    "priority": [
+      "Priorità",
+      "number"
+    ],
+    "min_gap_days": [
+      "Intervallo minimo giorni",
+      "number"
+    ],
+    "max_recipients": [
+      "Massimo destinatari",
+      "number"
+    ],
+    "max_per_run": [
+      "Invii per esecuzione",
+      "number"
+    ],
+    "template_key": [
+      "Modello",
+      "rich_text"
+    ],
+    "body_html": [
+      "HTML personalizzato",
+      "rich_text"
+    ],
+    "idea": [
+      "Idea per AI",
+      "rich_text"
+    ],
+    "approved_by": [
+      "Approvata da",
+      "rich_text"
+    ],
+    "approved_at": [
+      "Approvata il",
+      "rich_text"
+    ],
+    "sent_at": [
+      "Inviata il",
+      "rich_text"
+    ],
+    "updated_at": [
+      "Aggiornata il",
+      "rich_text"
+    ],
+    "recipient_ids": [
+      "Pubblico confermato",
+      "rich_text"
+    ],
+    "chat_session_id": [
+      "Sessione chat",
+      "rich_text"
+    ],
+    "_name": [
+      "Campagna",
+      "title"
+    ],
+    "subject_it": [
+      "Oggetto IT",
+      "rich_text"
+    ],
+    "body_text_it": [
+      "Testo email IT",
+      "rich_text"
+    ],
+    "cta_label_it": [
+      "Testo pulsante IT",
+      "rich_text"
+    ],
+    "subject_fr": [
+      "Oggetto FR",
+      "rich_text"
+    ],
+    "body_text_fr": [
+      "Testo email FR",
+      "rich_text"
+    ],
+    "cta_label_fr": [
+      "Testo pulsante FR",
+      "rich_text"
+    ],
+    "subject_es": [
+      "Oggetto ES",
+      "rich_text"
+    ],
+    "body_text_es": [
+      "Testo email ES",
+      "rich_text"
+    ],
+    "cta_label_es": [
+      "Testo pulsante ES",
+      "rich_text"
+    ],
+    "subject_pt": [
+      "Oggetto PT",
+      "rich_text"
+    ],
+    "body_text_pt": [
+      "Testo email PT",
+      "rich_text"
+    ],
+    "cta_label_pt": [
+      "Testo pulsante PT",
+      "rich_text"
+    ],
+    "subject_de": [
+      "Oggetto DE",
+      "rich_text"
+    ],
+    "body_text_de": [
+      "Testo email DE",
+      "rich_text"
+    ],
+    "cta_label_de": [
+      "Testo pulsante DE",
+      "rich_text"
+    ]
+  },
+  "Contacts": {
+    "contact_id": [
+      "ID contatto",
+      "title"
+    ],
+    "email": [
+      "Email",
+      "email"
+    ],
+    "locale": [
+      "Lingua",
+      "rich_text"
+    ],
+    "consent": [
+      "Consenso",
+      "checkbox"
+    ],
+    "consent_at": [
+      "Consenso il",
+      "rich_text"
+    ],
+    "consent_source": [
+      "Fonte consenso",
+      "rich_text"
+    ],
+    "consent_version": [
+      "Versione consenso",
+      "rich_text"
+    ],
+    "created_at": [
+      "Creato il",
+      "rich_text"
+    ],
+    "last_active_at": [
+      "Ultima attività",
+      "rich_text"
+    ],
+    "page_empty": [
+      "Pagina vuota",
+      "checkbox"
+    ],
+    "plan": [
+      "Piano",
+      "rich_text"
+    ],
+    "legacy_sent": [
+      "Invii legacy",
+      "rich_text"
+    ],
+    "last_marketing_at": [
+      "Ultima email marketing",
+      "rich_text"
+    ],
+    "suppressed": [
+      "Bloccato",
+      "checkbox"
+    ],
+    "suppression_reason": [
+      "Motivo blocco",
+      "rich_text"
+    ],
+    "deleted_at": [
+      "Eliminato il",
+      "rich_text"
+    ],
+    "resend_sync_status": [
+      "Stato sync Resend",
+      "rich_text"
+    ],
+    "resend_sync_error": [
+      "Errore sync Resend",
+      "rich_text"
+    ],
+    "resend_sync_at": [
+      "Sync Resend il",
+      "rich_text"
+    ],
+    "updated_at": [
+      "Aggiornato il",
+      "rich_text"
+    ]
+  },
+  "Deliveries": {
+    "delivery_key": [
+      "Chiave invio",
+      "title"
+    ],
+    "contact_id": [
+      "ID contatto",
+      "rich_text"
+    ],
+    "email": [
+      "Email",
+      "email"
+    ],
+    "source_type": [
+      "Origine",
+      "rich_text"
+    ],
+    "rule_id": [
+      "ID regola",
+      "rich_text"
+    ],
+    "campaign_id": [
+      "ID campagna",
+      "rich_text"
+    ],
+    "status": [
+      "Stato",
+      "select"
+    ],
+    "attempt_count": [
+      "Tentativi",
+      "number"
+    ],
+    "claimed_at": [
+      "Prenotato il",
+      "rich_text"
+    ],
+    "attempted_at": [
+      "Tentato il",
+      "rich_text"
+    ],
+    "sent_at": [
+      "Inviato il",
+      "rich_text"
+    ],
+    "completed_at": [
+      "Completato il",
+      "rich_text"
+    ],
+    "provider_id": [
+      "ID provider",
+      "rich_text"
+    ],
+    "error": [
+      "Errore",
+      "rich_text"
+    ],
+    "unsubscribe_token": [
+      "Token disiscrizione",
+      "rich_text"
+    ]
+  },
+  "Rules": {
+    "rule_id": [
+      "ID regola",
+      "title"
+    ],
+    "enabled": [
+      "Attiva",
+      "checkbox"
+    ],
+    "priority": [
+      "Priorità",
+      "number"
+    ],
+    "trigger": [
+      "Evento",
+      "select"
+    ],
+    "after_days": [
+      "Dopo giorni",
+      "number"
+    ],
+    "template_key": [
+      "Modello",
+      "rich_text"
+    ],
+    "send_once": [
+      "Una sola volta",
+      "checkbox"
+    ],
+    "repeat_days": [
+      "Ripeti dopo giorni",
+      "number"
+    ],
+    "min_gap_days": [
+      "Intervallo minimo giorni",
+      "number"
+    ]
+  },
+  "Templates": {
+    "template_key": [
+      "Chiave modello",
+      "rich_text"
+    ],
+    "locale": [
+      "Lingua",
+      "select"
+    ],
+    "subject": [
+      "Oggetto",
+      "rich_text"
+    ],
+    "body_html": [
+      "HTML",
+      "rich_text"
+    ],
+    "cta_label": [
+      "Testo pulsante",
+      "rich_text"
+    ],
+    "cta_url": [
+      "Link pulsante",
+      "url"
+    ],
+    "unsubscribe_label": [
+      "Testo disiscrizione",
+      "rich_text"
+    ],
+    "approved": [
+      "Approvato",
+      "checkbox"
+    ],
+    "_name": [
+      "Modello",
+      "title"
+    ]
+  },
+  "Settings": {
+    "_name": [
+      "Pannello",
+      "title"
+    ],
+    "send_mode": [
+      "Modalità",
+      "select"
+    ],
+    "test_campaign_id": [
+      "Campagna di prova",
+      "relation"
+    ],
+    "test_recipient_email": [
+      "Destinatario test",
+      "email"
+    ],
+    "max_emails_per_run": [
+      "Invii per esecuzione",
+      "number"
+    ],
+    "max_emails_per_day": [
+      "Invii al giorno",
+      "number"
+    ],
+    "default_min_gap_days": [
+      "Intervallo minimo giorni",
+      "number"
+    ],
+    "timezone": [
+      "Fuso orario",
+      "rich_text"
+    ]
+  }
+}

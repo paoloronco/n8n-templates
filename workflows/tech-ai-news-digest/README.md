@@ -5,9 +5,9 @@
 | Version | Workflow JSON | n8n status | Purpose |
 | --- | --- | --- | --- |
 | [V1](V1/README.md) | [Download V1](V1/Tech_AI_Daily_Briefing-RSS-AI-Email-V1.json) | Existing public listing [#11466](https://n8n.io/workflows/11466-create-and-send-tech-news-digests-with-rss-gemini-ai-and-gmail/) | Portable archive of the workflow distributed by that listing. |
-| [V2](V2/README.md) | [Download V2](V2/Tech_AI_Daily_Briefing-RSS-AI-Email-V2.json) | Submission [#23696](https://creators.n8n.io/workflows/23696), in review | Archived revision with the corrected future-date limit and portable setup values. |
+| [V2](V2/README.md) | [Download V2](V2/Tech_AI_Daily_Briefing-RSS-AI-Email-V2.json) | Submission [#23696](https://creators.n8n.io/workflows/23696), changes requested; revised candidate ready for visual review | Archived revision with the corrected future-date limit and portable setup values. |
 
-Use the **[latest workflow JSON](Tech_AI_Daily_Briefing-RSS-AI-Email.json)** for new installations. The latest revision has 47 nodes, updated sticky notes, a scheduled trigger only, and portable credential placeholders. V1 and V2 remain archived release references.
+For the visual review of Creator Portal #23696, import the **[revised V2 JSON](V2/Tech_AI_Daily_Briefing-RSS-AI-Email-V2.json)**: 48 nodes with manual and scheduled triggers. The [unversioned export](Tech_AI_Daily_Briefing-RSS-AI-Email.json) has 47 nodes and a scheduled trigger only; it is a distinct export. V1 preserves the published release reference.
 
 V1 is a snapshot of the file distributed by listing #11466, not a reconstruction of the earliest workflow described by its original title. Both archived versions already use **OpenAI as the primary provider, Gemini as a fallback, and SMTP delivery**. V2 does not introduce those features.
 

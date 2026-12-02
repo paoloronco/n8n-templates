@@ -2,8 +2,8 @@
 
 ## n8n publication and source versions
 
-- [n8n #23213 — V3](https://n8n.io/workflows/23213-back-up-workflow-catalog-json-to-notion-with-n8n-api/): V3: 32 nodes plus the 12-node setup companion (10 operational, 2 notes) from repository history. Unified V4: 30 nodes, submission #22936 under review. [Published release reference](https://github.com/paoloronco/n8n-templates/tree/main/catalog/n8n-published/23213).
-- The main `workflow.json` is the exact V4 review candidate for [#22936](https://creators.n8n.io/workflows/22936), not the published V3.
+- [n8n #23213 — V3](https://n8n.io/workflows/23213-back-up-workflow-catalog-json-to-notion-with-n8n-api/): V3: 32 nodes plus the 12-node setup companion (10 operational, 2 notes) from repository history. Unified V4: 30 nodes, submission #22936 with changes requested. [Published release reference](https://github.com/paoloronco/n8n-templates/tree/main/catalog/n8n-published/23213).
+- The main `workflow.json` is the revised V4 candidate for [#22936](https://creators.n8n.io/workflows/22936), with the overview note corrected to yellow. It matches the attachment in Notion and the JSON selected in the open portal tab. Paolo reviews it before an explicitly approved manual resubmission; no Submit has occurred. The published V3 remains separate.
 
 
 ![n8n Workflow Backup to Notion](cover.png)

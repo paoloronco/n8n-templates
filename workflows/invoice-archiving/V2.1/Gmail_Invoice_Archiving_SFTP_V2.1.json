@@ -910,8 +910,8 @@
     },
     {
       "parameters": {
-        "content": "## Archive and complete\nRoute valid invoices, upload missing PDFs over SFTP and upsert the provider register. Confirm each attachment before moving a message to Gmail Trash. Any review attachment retains the entire source message.",
-        "height": 1104,
+        "content": "## Archive and complete\n\nUpload missing PDFs and upsert provider registers. Trash a Gmail message only after every eligible attachment is complete; review items retain it.",
+        "height": 944,
         "width": 1554,
         "color": 7
       },
@@ -921,12 +921,12 @@
       "typeVersion": 1,
       "position": [
         5536,
-        2400
+        2560
       ]
     },
     {
       "parameters": {
-        "content": "## Extract and validate\nRead PDF text and apply the four fictional provider profiles. Validate required invoice fields and supported total checks. Unreadable or invalid documents enter **Review Queue**. Adapt the rules to your own PDF layouts.",
+        "content": "## Extract and validate\n\nExtract embedded PDF text and validate the four fictional provider profiles; unsupported or unreadable documents enter Review Queue.",
         "height": 578,
         "width": 686,
         "color": 7
@@ -942,7 +942,7 @@
     },
     {
       "parameters": {
-        "content": "## Collect invoice PDFs\nSearch the last **30 days** for matching PDF attachments, including read messages. Exclude unrelated messages by narrowing the query. Split eligible PDFs into linked items and reject files over 20 MiB.",
+        "content": "## Collect invoice PDFs\n\nRead matching messages from the last 30 days and split eligible PDF attachments. Files over 20 MiB stop normalization.",
         "height": 578,
         "width": 904,
         "color": 7
@@ -958,7 +958,7 @@
     },
     {
       "parameters": {
-        "content": "## Start\nRun manually or every **15 minutes** after setup. Keep the workflow inactive while configuring credentials and testing invoice samples. Avoid overlapping runs.",
+        "content": "## Start\n\nRun manually or every 15 minutes after setup. Keep schedules inactive during configuration and avoid overlapping runs.",
         "height": 578,
         "width": 362,
         "color": 7
@@ -974,9 +974,10 @@
     },
     {
       "parameters": {
-        "content": "# Archive Gmail invoice PDFs to SFTP with Google Sheets and review queue\n\n## Quick overview\n\nThis workflow runs manually or every 15 minutes to collect invoice PDFs from Gmail, validate and categorize them, upload missing files to an SFTP server, and upsert invoice registers in Google Sheets with duplicate checks and a Review Queue.\n\n## How it works\n\n1. Runs on a manual trigger or a 15-minute schedule and searches Gmail for recent messages matching an invoice query with PDF attachments.\n2. Splits messages into PDF attachments and skips other file types. Files over 20 MiB stop normalization; accepted PDFs are processed one at a time and their text is extracted.\n3. Applies four fictional provider profiles for utility, internet, cloud and hosting invoices. The parser extracts invoice fields and builds a canonical filename; unreadable or unsupported documents enter Review Queue.\n4. For validated invoices, checks Google Sheets for an existing matching entry and verifies key fields (invoice number, date, and amount) to decide whether to upload, treat as registered, or send to review.\n5. For a registered invoice, checks the SFTP filename and byte size. A matching file skips upload, a missing file is uploaded, and conflicting register rows or file sizes enter Review Queue.\n6. Uploads new or missing PDFs to SFTP and upserts the provider register in Sheets. The cloud profile keeps invoice and summary PDFs separate while retaining the canonical invoice filename in the register.\n7. Logs review items to the Google Sheets “Review Queue” and only trashes the Gmail message when all its PDF attachments are confirmed archived or verified duplicates.\n\n## Setup\n\n1. Add Gmail OAuth2 credentials (with permission to read messages and move them to Trash) and update the Gmail search query if needed.\n2. Add SFTP credentials and ensure the target folder structure (for example under /invoices/...) exists and is writable.\n3. Connect Google Sheets service-account credentials and share the spreadsheet with that account as Editor. Set its ID in all six Sheets nodes. Create Utilities, Internet, Cloud, Hosting and Review Queue tabs using the column names in the write-node mappings.\n4. Adjust the provider parsing rules, canonical naming, and target paths in the invoice parsing code to match your vendors’ PDF layouts and desired archive structure.\n5. Test new invoices, verified duplicates, missing archived files, rejected PDFs and messages with mixed attachments using the Manual Trigger. Check SFTP files, Sheets rows and Gmail Trash behavior before enabling the schedule. Avoid overlapping executions.\n\n## Requirements\n\n- An n8n instance with Gmail, Extract from File, Code, FTP/SFTP and Google Sheets nodes.\n- Gmail OAuth2 credentials that can read messages and move completed messages to Trash.\n- An SFTP account with permission to list the archive folders and upload PDFs.\n- A Google Sheets service account with Editor access to the spreadsheet and its five worksheet tabs.\n- Text-based PDF invoices up to 20 MiB. Scanned documents require a separate OCR step.\n\n## Customization\n\n- Change the Gmail query and its 30-day lookback, or adjust the 15-minute schedule.\n- Replace the four fictional provider profiles with rules for your own invoice layouts.\n- Change SFTP folders and canonical filenames in Parse invoice and canonical name.\n- Update worksheet names, headers and matching columns together with the duplicate lookup and write nodes.\n- When adding a provider, extend the parser, filters, duplicate-lookup column map and SFTP/Sheets branch.\n\n## Additional info\n\nDuplicate checks compare register fields, filename and byte size. PDF contents are not hashed. A registered invoice with a missing PDF is uploaded again; conflicting rows or file sizes enter Review Queue.\n\nMessages with review items remain in Gmail. Review rows use the message and attachment key and are not automatically marked resolved later.\n\nPDFs over 20 MiB stop normalization before Review Queue. OCR, AI extraction, currency conversion and invoice-authenticity checks are not included.\n\nSFTP and Sheets writes are not transactional. Service failures stop the run. Add your own error notifications and avoid overlapping executions.\n",
-        "height": 1856,
-        "width": 1040
+        "content": "# Gmail invoice archive and review queue\n\n### How it works\nCollect invoice PDFs from Gmail manually or every 15 minutes. Split eligible attachments, extract embedded text and apply four fictional provider profiles: utilities, internet, cloud and hosting. Valid documents receive canonical filenames. Google Sheets register fields and the SFTP filename and byte size distinguish new, missing, duplicate and conflicting files. Upload missing PDFs and update the register; rejected documents enter Review Queue. Move a message to Gmail Trash only when every eligible PDF is archived or verified duplicate. A review attachment retains the source message.\n\n### Setup\n1. Connect Gmail OAuth2 with read and Trash permissions, SFTP credentials in every archive/check node, and Google Sheets service-account credentials in all six Sheets nodes.\n2. Set your spreadsheet ID and share it with the service account. Create **Utilities**, **Internet**, **Cloud**, **Hosting** and **Review Queue** worksheets with the exact write-node headers and matching columns.\n3. Create writable SFTP folders under `/invoices` or edit the parser paths. Adapt fictional provider detection, field patterns and naming to your own text-based invoices.\n4. Narrow the Gmail query, review the schedule and keep the workflow inactive during setup. Avoid overlapping executions.\n5. Test a new invoice, duplicate, missing archived file, invalid PDF and a message with mixed outcomes. Check SFTP, Sheets and Gmail Trash before activation.\n\n### Customization\nUpdate profiles, paths and worksheet mappings together. OCR is not included; files above 20 MiB stop normalization. Register checks are not content hashing, and SFTP/Sheets writes are not transactional.",
+        "height": 544,
+        "width": 1040,
+        "color": 1
       },
       "id": "37f30f81-c4cf-48b7-bf78-d30eebdd3594",
       "name": "00 — Overview",
@@ -1583,7 +1584,7 @@
     },
     {
       "parameters": {
-        "content": "## Check duplicates and review\nMatch invoice number, date and total in Sheets, then check the SFTP filename and byte size. Skip verified duplicates and upload missing files. Upsert rejected or conflicting documents in **Review Queue**; their messages remain in Gmail.",
+        "content": "## Check duplicates and review\n\nCompare register fields and SFTP filename/size. Skip verified duplicates, upload missing PDFs and retain conflicting documents for review.",
         "height": 1040,
         "width": 2528,
         "color": 7

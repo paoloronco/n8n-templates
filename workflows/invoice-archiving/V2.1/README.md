@@ -1,6 +1,6 @@
 # Archive Gmail invoice PDFs to SFTP with Google Sheets and review queue
 
-Creator Portal: [draft #23702](https://creators.n8n.io/workflows/23702/edit), Finalize submission. This is a separate V2.1 candidate; [V2 #21592](https://n8n.io/workflows/21592-archive-and-log-invoices-from-gmail-with-sftp-and-google-sheets/) remains published. Final submission is manual.
+Creator Portal: [#23702](https://creators.n8n.io/workflows/23702/edit), Implement changes. The revised 50-node JSON is attached in Notion and selected in the open portal tab for Paolo’s visual review. Its yellow overview has 251 words and section notes are concise. No resubmission has occurred. [V2 #21592](https://n8n.io/workflows/21592-archive-and-log-invoices-from-gmail-with-sftp-and-google-sheets/) remains published; final submission is manual after explicit approval.
 
 
 **Version 2.1.**

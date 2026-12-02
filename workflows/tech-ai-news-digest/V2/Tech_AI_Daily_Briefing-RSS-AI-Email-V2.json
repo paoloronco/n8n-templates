@@ -128,7 +128,8 @@
       "position": [
         5520,
         1344
-      ]
+      ],
+      "webhookId": "3e482483-e28f-4ab5-ac77-2f59a1e2e0b7"
     },
     {
       "parameters": {
@@ -867,15 +868,16 @@
     },
     {
       "parameters": {
-        "content": "# Tech & AI News Intelligence\n\nAutomated daily newsletter covering cybersecurity, AI and technology. Collects news from 20 RSS feeds, ranks and deduplicates articles, generates AI-powered summaries and delivers a curated HTML briefing via email.\n\n## How It Works\n\n- Collects news from 20 RSS feeds.\n- Filters articles published within the last 24 hours.\n- Scores articles by relevance and groups related stories.\n- Excludes previously delivered news using a 30-day history.\n- Selects, categorizes and summarizes up to 10 stories using OpenAI.\n- Falls back to Google Gemini or deterministic processing if AI processing fails.\n- Validates AI output against the original article identifiers.\n- Generates a responsive HTML newsletter with original source links and relevance scores.\n- Retrieves subscribers from Google Sheets and delivers the newsletter via SMTP.\n- Records delivery history and execution metrics.\n\n## Setup\n\n- **OpenAI:** Configure API credentials in the `OpenAI Chat Model - Primary` node.\n- **Google Gemini:** Configure API credentials in the `LLM - News Summarizer` node.\n- **Google Sheets:** Configure service account credentials, spreadsheet ID and sheet name. The spreadsheet must contain a `Subscriber_email` column.\n- **SMTP:** Configure email credentials and replace the sender address in the `MailGun Send_News` node.\n- **Schedule:** Review the execution schedule and workflow timezone.\n- **Testing:** Run the workflow manually with a single subscriber before activating scheduled delivery.\n\n## Requirements\n\n- n8n instance.\n- OpenAI API access.\n- Google Gemini API access.\n- Google Sheets and a configured service account.\n- SMTP service with an authorized sender address.\n- Internet access to retrieve RSS feeds.\n\n## Customization\n\n- **News sources:** Add, remove or replace RSS feeds and adjust the Merge node inputs accordingly.\n- **Schedule:** Change the default daily execution time (07:30).\n- **Time window:** Adjust the 24-hour article filtering window.\n- **AI models:** Replace the default GPT-4.1 Mini and Gemini 2.5 Flash models.\n- **Editorial criteria:** Customize AI prompts, relevance scoring and article categories.\n- **Article selection:** Adjust the maximum number of stories included in each edition.\n- **Delivery history:** Modify the default 30-day retention period.\n- **Newsletter design:** Customize the HTML layout, branding and email subject.\n- **Recipients:** Manage the mailing list directly through Google Sheets.",
-        "height": 1088,
-        "width": 752
+        "content": "# Tech & AI news briefings\n\n### How it works\nCollect cybersecurity, AI and technology articles from the connected RSS feeds on a manual or daily run. Filter recent entries, rank their relevance and group related stories. A 30-day delivery history helps avoid repeating events. OpenAI selects and summarizes up to ten stories; Gemini and a deterministic digest provide fallback paths when output is unavailable or invalid. The workflow validates article identifiers, builds an HTML briefing, reads subscribers from Google Sheets and sends through SMTP.\n\n### Setup\n1. Select OpenAI and Gemini credentials in their model nodes. Review the configured models and RSS sources.\n2. Connect Google Sheets in **Get News Subscribers**. Set your spreadsheet and worksheet; include a `Subscriber_email` header with one address per row.\n3. Connect SMTP in **MailGun Send_News** and set your verified sender address. Despite the historical node name, this is an SMTP node.\n4. Review the 07:30 schedule and workflow timezone. Keep the workflow inactive while configuring it.\n5. Test with one recipient and inspect the HTML, AI fallback paths and SMTP result before enabling scheduled delivery. Manual runs send real email; persistent history is reliable only for active production executions.\n\n### Customization\nChange sources, editorial prompts, ranking rules, story count and HTML together with their validation rules. Feed availability and summaries require review; delivery reporting does not guarantee inbox receipt.",
+        "height": 544,
+        "width": 752,
+        "color": 1
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -432,
-        1008
+        -144
       ],
       "id": "fdcb7ea7-eef1-4fc4-8b4e-0bd0b336fe05",
       "name": "Sticky Note"
@@ -1529,6 +1531,5 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "nodeGroups": [],
-  "tags": []
+  "nodeGroups": []
 }

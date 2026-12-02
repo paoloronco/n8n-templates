@@ -84,6 +84,8 @@ Capture content, build a knowledge base and track useful information. Compare [S
 
 Page content, campaign launches, event updates and release checks. Browse the [OrbitPage collection](./workflows/orbitpage/) for an overview.
 
+These workflows connect to the managed [OrbitPage website builder](https://orbitpage.com/). Follow the [API token and automation guide](https://orbitpage.com/en-US/docs/api-tokens) to connect your account with the scopes required by each workflow.
+
 | Workflow and files | Description | n8n Creators | Gumroad | Setup guide |
 | --- | --- | --- | --- | --- |
 | [Sync Google Sheets Menus and Price Lists to OrbitPage](./workflows/orbitpage/sync-google-sheets-menus-and-price-lists-to-orbitpage/) | Sync approved sheet rows to a native menu section with previews, email review and preserved unrelated content. | [View](https://n8n.io/workflows/22130-sync-approved-google-sheets-menu-items-with-orbitpage-native-menus/) | — | [Guide](./workflows/orbitpage/sync-google-sheets-menus-and-price-lists-to-orbitpage/README.md) |
@@ -101,7 +103,7 @@ Need help implementing or adapting these workflows to your environment? For cons
 ## Resources
 
 - [n8n Creator profile](https://n8n.io/creators/paoloronco/)
-- [n8n guides](https://paoloronco.it/portfolio/n8n-guides/)
+- [Project background and workflow approach](https://paoloronco.it/en/projects/n8n-templates)
 - [n8n documentation](https://docs.n8n.io/)
 
 Maintained by [Paolo Ronco](https://paoloronco.it).

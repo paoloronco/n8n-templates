@@ -2,7 +2,7 @@
 
 ## Creator Portal candidate #22950
 
-The main workflow JSON is the exact reviewed candidate (changes requested; selected in the open Creator Portal tab for Paolo’s visual review, not resubmitted). The changes shorten the sticky-note documentation while preserving operational nodes, IDs, connections and the owner’s canvas geometry. [Existing submission](https://creators.n8n.io/workflows/22950). Final submission is manual.
+The JSON is a new presentation revision for [existing submission #22950](https://creators.n8n.io/workflows/22950). It repositions all 65 operational nodes and rewrites all 11 current notes. Operational definitions, surviving node IDs, connections and workflow settings are unchanged. The revised file was inspected in a fresh inactive n8n canvas; the temporary preview was archived without execution. No new Creator Portal submission has been performed. Paolo reviews and submits manually. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
 
 
 ## Documentation links
@@ -35,9 +35,9 @@ The default schedule checks up to five approved ready drafts at **09:00** and pu
 
 ## Reusable public edition
 
-Version **2.0.2** contains 65 operational nodes and 11 sticky notes. The main note has one short overview and separate How it works, Customization, Requirements and Additional info sections. Its documentation link points to the V1 setup guide.
+Version **2.0.2** contains 65 operational nodes and 11 sticky notes. The yellow main note has 187 words with How it works, Setup and Customization sections. White notes explain the functional bands in fewer than 50 words each. Setup links include the separately installed V1 runtime and configuration guide.
 
-The export excludes instance/workflow metadata, account bindings, credential IDs, execution data and production media. Node IDs and canvas geometry are structural workflow data and are preserved. All processing nodes remain enabled; the workflow and backend publishing gate start inactive.
+The export excludes instance/workflow metadata, account bindings, credential IDs, execution data and production media. Node IDs are retained; canvas positions and note frames are redesigned for the presentation revision. All processing nodes remain enabled; the workflow and backend publishing gate start inactive.
 
 Examples use a fictional paper-bookmark brief and generic card visuals. No branded layouts, original production presets, logos, private fonts or personal sample content are distributed. Replace the example and choose your own visual identity.
 

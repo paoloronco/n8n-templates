@@ -3,40 +3,40 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Create and publish Reels and Shorts with HeyGen and Dropbox\n\n### How it works\nTurn supplied English narration and two to five scenes into a vertical MP4 with HeyGen Voice and HyperFrames. Validate the original video, optionally archive it in Dropbox, then deliver selected Instagram Reels or YouTube Shorts on schedule. Saved jobs and provider receipts support recovery without repeating completed uploads.\n\n### Setup\n1. Use n8n Data Tables and public HTTPS. Connect HeyGen API, form Basic Auth and selected social OAuth credentials; Dropbox OAuth is optional.\n2. Edit **Apply video configuration**: HTTPS URL, table, destination accounts, timezone and hours. Match both Schedule nodes.\n3. Keep generation and publishing disabled. Run **Set up cloud storage** with `manualAction: setup`; use `example` for the fictional brief, which selects neither destination.\n4. Confirm accounts and API credits before enabling generation or publishing. Render limits count jobs, not spending.\n\n### Customization\nChoose scenes, licensed images, branding and captions. Set `requireVideoApproval` for manual approval; enable Dropbox separately.\n\n[Full setup and recovery guide](https://paoloronco.notion.site/41cf0ba27c3281129b90cecd2134fc53)",
-        "height": 544,
-        "width": 768,
+        "content": "# Create and publish videos with HeyGen and Dropbox\n\n### How it works\nSubmit an English narration and two to five scenes to generate a vertical MP4 with HeyGen Voice and HyperFrames. Data Tables retain jobs, generation allowances, approvals and publishing receipts. Optional Dropbox archiving stores the completed video. Separate preview, approval and scheduled-delivery paths control which original file reaches Instagram or YouTube.\n\n### Setup\n1. Use n8n Data Tables and public HTTPS. Connect HeyGen API credentials, form Basic Auth and OAuth for the selected social platforms. Dropbox OAuth is optional.\n2. Edit **Apply video configuration**: HTTPS base URL, tables, destination accounts, timezone and hours. Match both Schedule nodes to those settings.\n3. Keep generation and publishing disabled. Run **Set up cloud storage** with `manualAction: setup`, then use `example` for the fictional brief, which selects neither destination.\n4. Verify API access and credits before enabling generation. Render allowances count jobs, not spending; a provider can charge for requests.\n5. Inspect the complete rendered video and validate the selected accounts before enabling delivery. This package has offline checks; live managed rendering and social delivery remain unverified.\n\n### Customization\nChoose scenes, licensed images, branding and captions. Set `requireVideoApproval` for approval bound to the exact file; enable Dropbox separately. Resume saved jobs instead of submitting another brief.\n\n[Full setup and recovery guide](https://github.com/paoloronco/n8n-templates/blob/main/workflows/social/video-production/V2/HeyGen-HyperFrames/documentation.md)",
+        "height": 624,
+        "width": 736,
         "color": 1
       },
       "id": "4342936c-7632-4f7d-905a-48a76fe7051a",
       "name": "Workflow overview",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -368,
-        -272
+        0,
+        0
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 01. Entry points",
-        "height": 2064,
-        "width": 544,
+        "content": "## 1. Protected entry points\n\nManual setup, brief intake, recovery, preview, approval, schedules and media requests converge on shared configuration. Connect form Basic Auth and configure public HTTPS routes. Each entry prepares a request type; only the selected branch runs.",
+        "height": 2240,
+        "width": 704,
         "color": 7
       },
       "id": "0425bfd9-3526-4058-8a36-b1524df9e6a9",
       "name": "Video brief intake",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        496,
-        -272
+        800,
+        0
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 02. Configuration and request routing",
-        "height": 608,
+        "content": "## 2. Configure and route requests\n\nSet table IDs, HTTPS origin, account identities and publishing hours here. Generation, publishing and Dropbox start disabled. The router separates setup, render, recovery, review, decision, delivery, queue and media requests; importing the template does not enable them.",
+        "height": 736,
         "width": 736,
         "color": 7
       },
@@ -44,32 +44,32 @@
       "name": "Shared configuration",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        1072,
-        -64
+        1568,
+        640
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 03. Initialize storage and ledgers",
-        "height": 480,
-        "width": 2240,
+        "content": "## 3. Initialize durable storage\n\nRun manual setup before accepting briefs. Reuse existing generation-budget and publishing-slot ledgers; create missing records on the lower lane. Setup reports readiness without generating media or publishing. Keep the configured Data Tables available for recovery.",
+        "height": 672,
+        "width": 2560,
         "color": 7
       },
       "id": "5f9adffd-6638-48e8-a4a3-5f08d32c9b6d",
       "name": "Storage setup",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        -272
+        2368,
+        0
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 04a. Validate and save a new brief",
-        "height": 256,
-        "width": 960,
+        "content": "## 4a. Validate and save the brief\n\nCreate a private review token, check narration and scene requirements, then persist the new job. Invalid briefs stop before provider work. Supply your own licensed content and choose destinations explicitly before enabling generation or delivery.",
+        "height": 448,
+        "width": 992,
         "color": 7
       },
       "id": "de356ca7-da15-4ff9-9def-6b25a495466f",
@@ -77,30 +77,30 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2096,
-        240
+        2368,
+        736
       ]
     },
     {
       "parameters": {
-        "content": "## 04b. Resume a saved render job",
-        "height": 288,
-        "width": 960,
+        "content": "## 4b. Resume a saved job\n\nLoad the existing job and claim its recovery checkpoint before continuing. Retain provider IDs and verified artifacts so completed generation is reused. Investigate uncertain provider state before retrying instead of creating another brief.",
+        "height": 448,
+        "width": 992,
         "color": 7
       },
       "id": "bdb901b6-b416-4ac6-966f-d8d233e3506a",
       "name": "Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        528
+        2368,
+        1248
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 04c. Checkpoint and route rendering",
-        "height": 576,
+        "content": "## 4c. Checkpoint every render step\n\nThe planner selects one next action from durable job state, saves the checkpoint and routes it to the cloud lanes. Responses return to the planner. Recovery follows the same state machine rather than restarting completed provider operations.",
+        "height": 960,
         "width": 1056,
         "color": 7
       },
@@ -108,63 +108,63 @@
       "name": "Job state and routing",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        3280,
-        240
+        3424,
+        736
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 06. Optional Dropbox archive",
-        "height": 288,
-        "width": 1216,
+        "content": "## 6. Optionally archive the completed video\n\nEnable Dropbox separately and connect its OAuth credential. Only eligible completed media enters the upload branch; retain the archive receipt with the job. Leaving archiving disabled does not prevent the independent preview and delivery paths.",
+        "height": 448,
+        "width": 1376,
         "color": 7
       },
       "id": "2c83c625-3407-4e0f-925e-1ab3b80a1fb5",
       "name": "Dropbox video archive",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        4864,
-        -288
+        4992,
+        0
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 07a. Optional private preview",
-        "height": 464,
-        "width": 1872,
+        "content": "## 7a. Preview the saved original privately\n\nValidate the signed review link and authorize access to the saved draft before refreshing its media URL. Invalid or denied requests join the response lane below. Watch and listen to the full file; technical metadata alone cannot verify editorial quality.",
+        "height": 672,
+        "width": 2112,
         "color": 7
       },
       "id": "37760070-0445-4a08-8c2b-73c8dcdfa69d",
       "name": "Private review",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        848
+        2368,
+        2304
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 07b. Optional approval bound to the file",
-        "height": 512,
-        "width": 1840,
+        "content": "## 7b. Bind approval to the exact file\n\nValidate the decision and saved draft, bind approval to that media and save the decision atomically. Rejected input joins the confirmation lane below. Enable requireVideoApproval in configuration when delivery must wait for this explicit review.",
+        "height": 672,
+        "width": 2112,
         "color": 7
       },
       "id": "73a96b42-238f-45a0-a53d-a10343f0259b",
       "name": "Draft approval",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        1744
+        2368,
+        3040
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 08a. Inspect the saved queue",
-        "height": 288,
+        "content": "## Inspect examples and approved jobs\n\nThe example supplies a fictional brief with neither social destination selected. The daily queue branch reports saved approved jobs without generating a video. Use setup and queue inspection before opening paid generation or publishing gates.",
+        "height": 960,
         "width": 736,
         "color": 7
       },
@@ -172,128 +172,96 @@
       "name": "Examples and queue checks",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        1392
+        0,
+        864
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 09. Select, reserve and checkpoint scheduled delivery",
-        "height": 576,
-        "width": 4352,
+        "content": "## 8. Reserve one due delivery\n\nSelect an eligible saved draft, reserve the clock slot and claim a delivery lease atomically before routing platform work. No eligible draft or denied claims join the receipt lane below. Check configured account IDs, timezone and hours before enabling the publishing gate.",
+        "height": 736,
+        "width": 5120,
         "color": 7
       },
       "id": "800358a8-aaf9-403a-9f8e-18eb30dccbf1",
       "name": "Scheduled social delivery",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        2320
+        2368,
+        3776
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 10a. Publish and reconcile platform operations",
-        "height": 688,
-        "width": 448,
+        "content": "## 9. Deliver and reconcile the original MP4\n\nSeparate lanes perform Instagram actions, read existing YouTube status, verify original bytes and upload to YouTube. Waiting and captured responses return to the delivery planner. Keep provider IDs for recovery; uncertain writes need reconciliation before another upload.",
+        "height": 1632,
+        "width": 1952,
         "color": 7
       },
       "id": "eee97525-57f1-4ed7-9d28-aeed5ecc9930",
       "name": "Native platform actions",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        6576,
-        2272
+        7552,
+        3776
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 10b. Verify the original MP4 before delivery",
-        "height": 288,
-        "width": 1472,
-        "color": 7
-      },
-      "id": "f9fb3ab0-e46d-48ab-b712-c05311c24b28",
-      "name": "Delivery media verification",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        2976
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 11. Authorize, verify and serve the original video",
-        "height": 560,
-        "width": 3488,
+        "content": "## 10. Serve the approved bytes through HTTPS\n\nValidate the media capability and expiry, retrieve the authorized original and compare its hash with the approved file. Only verified bytes reach the MP4 response. Invalid requests, missing media or failed verification join the separate error lane below.",
+        "height": 736,
+        "width": 5120,
         "color": 7
       },
       "id": "76102e28-495e-4615-8cfc-b2aad17f4310",
       "name": "Verified media proxy",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        2096,
-        2944
+        2368,
+        4576
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 05a. HeyGen requests, project upload and MP4 verification",
-        "height": 1216,
-        "width": 1472,
+        "content": "## 5a. Perform one cloud action\n\nParallel lanes handle provider reads, writes, original-media verification, project packaging and direct upload. The response collector returns results to the checkpoint planner. Waiting polls existing jobs; it does not request a new render. Provider calls can consume credits.",
+        "height": 1632,
+        "width": 1664,
         "color": 7
       },
       "id": "d26ec2e8-99e0-45f5-87cf-c78458917f28",
       "name": "Cloud actions",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        4560,
-        48
+        4544,
+        736
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 05b. Read provider responses",
-        "height": 304,
-        "width": 448,
-        "color": 7
-      },
-      "id": "cc79e9e2-854e-4c3c-b193-f93a38a9bab5",
-      "name": "Cloud response",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4368,
-        -288
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 05c. Reserve generation allowance",
-        "height": 288,
-        "width": 1456,
+        "content": "## 5b. Reserve a generation allowance\n\nRead the saved allowance, reserve one eligible render and atomically claim its permit. Denied claims return to the planner without starting another job. This is a job-count guard, not a financial spending cap or a guarantee of free provider usage.",
+        "height": 448,
+        "width": 2112,
         "color": 7
       },
       "id": "af9b8750-a48f-4d8c-a7dd-b9f1d54d86f1",
       "name": "Generation permit",
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        4560,
-        1296
+        2368,
+        1760
       ],
       "typeVersion": 1
     },
     {
       "parameters": {
-        "content": "## 05d. Generation receipt",
-        "height": 288,
-        "width": 384,
+        "content": "## 5c. Return durable render outcomes\n\nSave the production outcome with its artifact metadata; prepare the form response from that saved job. A receipt describes the current stage and review link. It does not certify social delivery or approve the generated content.",
+        "height": 448,
+        "width": 1664,
         "color": 7
       },
       "id": "d6571051-dfab-431f-a619-7a717e9843e3",
@@ -301,88 +269,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4560,
-        1600
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 10c. Upload the verified YouTube video",
-        "height": 288,
-        "width": 736,
-        "color": 7
-      },
-      "id": "5dd91fc4-a3eb-4246-8253-4ef83ff56c46",
-      "name": "YouTube upload and processing",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        3296
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 10e. Platform responses",
-        "height": 256,
-        "width": 448,
-        "color": 7
-      },
-      "id": "8e04b01c-517f-4267-a124-c79e94729a5f",
-      "name": "Delivery response",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        2000
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 08b. Example brief",
-        "height": 288,
-        "width": 736,
-        "color": 7
-      },
-      "id": "57f0de5b-f40b-4d6b-9b82-d1a279440ff4",
-      "name": "Fictional example",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2096,
-        3552
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 05e. Form receipt",
-        "height": 288,
-        "width": 384,
-        "color": 7
-      },
-      "id": "ed99a7c6-e682-4ec4-a462-3379d38997eb",
-      "name": "Form generation receipt",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4560,
-        1904
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 10d. Wait for social processing",
-        "height": 272,
-        "width": 448,
-        "color": 7
-      },
-      "id": "ce40a84e-e422-4a55-bafc-3121e6b21008",
-      "name": "Social processing wait",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        1712
+        4544,
+        2432
       ]
     },
     {
@@ -391,8 +279,8 @@
       "name": "Set up cloud storage",
       "type": "n8n-nodes-base.manualTrigger",
       "position": [
-        848,
-        -112
+        880,
+        224
       ],
       "typeVersion": 1
     },
@@ -437,8 +325,8 @@
       "name": "Initialize cloud jobs",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2192,
-        -112
+        2448,
+        224
       ],
       "typeVersion": 1.1
     },
@@ -465,8 +353,8 @@
       "name": "Read generation budget",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2432,
-        -112
+        2736,
+        224
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -499,8 +387,8 @@
       "name": "Budget already exists?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2672,
-        -112
+        3024,
+        224
       ],
       "typeVersion": 2.2
     },
@@ -605,8 +493,8 @@
       "name": "Create free-only budget",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2912,
-        -32
+        3312,
+        448
       ],
       "typeVersion": 1.1
     },
@@ -618,8 +506,8 @@
       "name": "Setup complete",
       "type": "n8n-nodes-base.code",
       "position": [
-        3152,
-        -128
+        3600,
+        224
       ],
       "typeVersion": 2
     },
@@ -629,8 +517,8 @@
       "name": "Create one cloud example",
       "type": "n8n-nodes-base.noOp",
       "position": [
-        2208,
-        3648
+        80,
+        1088
       ],
       "typeVersion": 1
     },
@@ -642,8 +530,8 @@
       "name": "Example brief",
       "type": "n8n-nodes-base.code",
       "position": [
-        2496,
-        3648
+        368,
+        1088
       ],
       "typeVersion": 2
     },
@@ -659,8 +547,8 @@
       "name": "Submit a video brief",
       "type": "n8n-nodes-base.webhook",
       "position": [
-        592,
-        96
+        880,
+        448
       ],
       "webhookId": "dc930796-8e59-5b0b-8d0c-d1dd5d430901",
       "typeVersion": 2.1,
@@ -682,8 +570,8 @@
       "name": "Create private review token",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        2192,
-        320
+        2448,
+        960
       ],
       "typeVersion": 2
     },
@@ -695,8 +583,8 @@
       "name": "Validate the brief",
       "type": "n8n-nodes-base.code",
       "position": [
-        2480,
-        320
+        2736,
+        960
       ],
       "typeVersion": 2
     },
@@ -801,8 +689,8 @@
       "name": "Store new job",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2768,
-        320
+        3024,
+        960
       ],
       "typeVersion": 1.1
     },
@@ -814,8 +702,8 @@
       "name": "Plan next step",
       "type": "n8n-nodes-base.code",
       "position": [
-        3328,
-        544
+        3504,
+        1184
       ],
       "typeVersion": 2
     },
@@ -930,8 +818,8 @@
       "name": "Save checkpoint",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        3696,
-        544
+        3792,
+        1184
       ],
       "typeVersion": 1.1
     },
@@ -1154,8 +1042,8 @@
       "name": "Route cloud action",
       "type": "n8n-nodes-base.switch",
       "position": [
-        4016,
-        432
+        4080,
+        960
       ],
       "typeVersion": 3.2
     },
@@ -1178,8 +1066,8 @@
       "name": "Read HeyGen Cloud",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        4656,
-        144
+        4624,
+        960
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -1223,8 +1111,8 @@
       "name": "Call HeyGen Cloud",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        4656,
-        336
+        4624,
+        1184
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -1252,8 +1140,8 @@
       "name": "Download cloud media",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        4656,
-        528
+        4624,
+        1408
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -1268,8 +1156,8 @@
       "name": "Hash downloaded bytes",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        5504,
-        512
+        5488,
+        1408
       ],
       "typeVersion": 2,
       "onError": "continueRegularOutput"
@@ -1282,8 +1170,8 @@
       "name": "Build self-contained project",
       "type": "n8n-nodes-base.code",
       "position": [
-        4656,
-        720
+        4624,
+        1632
       ],
       "typeVersion": 2,
       "onError": "continueRegularOutput"
@@ -1299,8 +1187,8 @@
       "name": "ZIP the project",
       "type": "n8n-nodes-base.compression",
       "position": [
-        4928,
-        720
+        4912,
+        1632
       ],
       "typeVersion": 1.1,
       "onError": "continueRegularOutput"
@@ -1315,8 +1203,8 @@
       "name": "Hash project ZIP",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        5504,
-        720
+        5488,
+        1632
       ],
       "typeVersion": 2,
       "onError": "continueRegularOutput"
@@ -1329,8 +1217,8 @@
       "name": "Prepare direct upload",
       "type": "n8n-nodes-base.code",
       "position": [
-        4656,
-        912
+        4624,
+        1856
       ],
       "typeVersion": 2
     },
@@ -1359,8 +1247,8 @@
       "name": "Upload project bytes",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        4944,
-        912
+        4912,
+        1856
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -1374,8 +1262,8 @@
       "name": "Wait without re-rendering",
       "type": "n8n-nodes-base.wait",
       "position": [
-        4656,
-        1088
+        4624,
+        2080
       ],
       "webhookId": "96186ca1-b66c-460b-b22a-17a904f1d643",
       "typeVersion": 1.1
@@ -1388,8 +1276,8 @@
       "name": "Read cloud response",
       "type": "n8n-nodes-base.code",
       "position": [
-        4480,
-        -176
+        5920.0,
+        1184
       ],
       "typeVersion": 2
     },
@@ -1405,8 +1293,8 @@
       "name": "Read media bytes",
       "type": "n8n-nodes-base.extractFromFile",
       "position": [
-        5216,
-        512
+        5200,
+        1408
       ],
       "typeVersion": 1.1,
       "onError": "continueRegularOutput"
@@ -1424,8 +1312,8 @@
       "name": "Read ZIP bytes",
       "type": "n8n-nodes-base.extractFromFile",
       "position": [
-        5216,
-        720
+        5200,
+        1632
       ],
       "typeVersion": 1.1,
       "onError": "continueRegularOutput"
@@ -1453,8 +1341,8 @@
       "name": "Load free render budget",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        4656,
-        1408
+        2448,
+        1984
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -1467,8 +1355,8 @@
       "name": "Reserve one free render",
       "type": "n8n-nodes-base.code",
       "position": [
-        4944,
-        1408
+        2736,
+        1984
       ],
       "typeVersion": 2
     },
@@ -1579,8 +1467,8 @@
       "name": "Claim trial permit atomically",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        5520,
-        1392
+        3312,
+        1984
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -1593,8 +1481,8 @@
       "name": "Render permit granted",
       "type": "n8n-nodes-base.code",
       "position": [
-        5808,
-        1392
+        3600,
+        1984
       ],
       "typeVersion": 2
     },
@@ -1606,8 +1494,8 @@
       "name": "Cloud production receipt",
       "type": "n8n-nodes-base.code",
       "position": [
-        4656,
-        1712
+        4624,
+        2656
       ],
       "typeVersion": 2
     },
@@ -1619,8 +1507,8 @@
       "name": "Prepare form receipt",
       "type": "n8n-nodes-base.code",
       "position": [
-        4656,
-        1984
+        4912,
+        2656
       ],
       "typeVersion": 2
     },
@@ -1651,8 +1539,8 @@
       "name": "Show draft receipt",
       "type": "n8n-nodes-base.respondToWebhook",
       "position": [
-        832,
-        1600
+        1168,
+        2016
       ],
       "typeVersion": 1.4
     },
@@ -1668,8 +1556,8 @@
       "name": "Recover an existing job",
       "type": "n8n-nodes-base.webhook",
       "position": [
-        592,
-        304
+        880,
+        672
       ],
       "webhookId": "19169b40-bd86-56bc-85c5-ac23b962175e",
       "typeVersion": 2.1,
@@ -1688,8 +1576,8 @@
       "name": "Validate recovery request",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        304
+        1168,
+        672
       ],
       "typeVersion": 2
     },
@@ -1716,8 +1604,8 @@
       "name": "Load recoverable job",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2192,
-        640
+        2448,
+        1472
       ],
       "typeVersion": 1.1
     },
@@ -1729,8 +1617,8 @@
       "name": "Resume without duplicate generation",
       "type": "n8n-nodes-base.code",
       "position": [
-        2480,
-        640
+        2736,
+        1472
       ],
       "typeVersion": 2
     },
@@ -1843,8 +1731,8 @@
       "name": "Claim recovery checkpoint",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2768,
-        640
+        3024,
+        1472
       ],
       "typeVersion": 1.1
     },
@@ -1858,8 +1746,8 @@
       "name": "Review a cloud draft",
       "type": "n8n-nodes-base.webhook",
       "position": [
-        592,
-        512
+        880,
+        896
       ],
       "webhookId": "d64505aa-cf3a-56d9-aa8a-17e3f1e609c5",
       "typeVersion": 2.1
@@ -1872,8 +1760,8 @@
       "name": "Validate review link",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        512
+        1168,
+        896
       ],
       "typeVersion": 2
     },
@@ -1900,8 +1788,8 @@
       "name": "Read draft for review",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2480,
-        944
+        2736,
+        2528
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -1914,8 +1802,8 @@
       "name": "Authorize draft preview",
       "type": "n8n-nodes-base.code",
       "position": [
-        2752,
-        944
+        3024,
+        2528
       ],
       "typeVersion": 2
     },
@@ -1932,8 +1820,8 @@
       "name": "Refresh cloud video URL",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        3344,
-        928
+        3600,
+        2528
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -1951,8 +1839,8 @@
       "name": "Render private review page",
       "type": "n8n-nodes-base.code",
       "position": [
-        3632,
-        928
+        3888,
+        2528
       ],
       "typeVersion": 2
     },
@@ -1988,8 +1876,8 @@
       "name": "Show private review page",
       "type": "n8n-nodes-base.respondToWebhook",
       "position": [
-        2480,
-        1120
+        4176,
+        2752
       ],
       "typeVersion": 1.4
     },
@@ -2004,8 +1892,8 @@
       "name": "Receive draft decision",
       "type": "n8n-nodes-base.webhook",
       "position": [
-        592,
-        720
+        880,
+        1120
       ],
       "webhookId": "10335b6a-43a6-52bd-b43b-e5ffa084d3e2",
       "typeVersion": 2.1
@@ -2018,8 +1906,8 @@
       "name": "Validate draft decision",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        720
+        1168,
+        1120
       ],
       "typeVersion": 2
     },
@@ -2046,8 +1934,8 @@
       "name": "Read reviewed draft",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2480,
-        1888
+        2736,
+        3264
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -2060,8 +1948,8 @@
       "name": "Bind approval to this file",
       "type": "n8n-nodes-base.code",
       "position": [
-        2768,
-        1888
+        3024,
+        3264
       ],
       "typeVersion": 2
     },
@@ -2173,8 +2061,8 @@
       "name": "Save decision atomically",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        3328,
-        1872
+        3600,
+        3264
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -2187,8 +2075,8 @@
       "name": "Decision receipt",
       "type": "n8n-nodes-base.code",
       "position": [
-        3616,
-        1872
+        3888,
+        3264
       ],
       "typeVersion": 2
     },
@@ -2224,8 +2112,8 @@
       "name": "Confirm draft decision",
       "type": "n8n-nodes-base.respondToWebhook",
       "position": [
-        2480,
-        2064
+        4176,
+        3488
       ],
       "typeVersion": 1.4
     },
@@ -2257,8 +2145,8 @@
       "name": "Review link valid?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2192,
-        960
+        2448,
+        2528
       ],
       "typeVersion": 2.2
     },
@@ -2290,8 +2178,8 @@
       "name": "Draft access granted?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2960,
-        944
+        3312,
+        2528
       ],
       "typeVersion": 2.2
     },
@@ -2323,8 +2211,8 @@
       "name": "Decision input valid?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2192,
-        1904
+        2448,
+        3264
       ],
       "typeVersion": 2.2
     },
@@ -2356,8 +2244,8 @@
       "name": "Approval valid?",
       "type": "n8n-nodes-base.if",
       "position": [
-        3040,
-        1888
+        3312,
+        3264
       ],
       "typeVersion": 2.2
     },
@@ -2389,8 +2277,8 @@
       "name": "Cloud file downloaded?",
       "type": "n8n-nodes-base.if",
       "position": [
-        4928,
-        528
+        4912,
+        1408
       ],
       "typeVersion": 2.2
     },
@@ -2402,8 +2290,8 @@
       "name": "Apply video configuration",
       "type": "n8n-nodes-base.code",
       "position": [
-        1168,
-        160
+        1648,
+        1088
       ],
       "typeVersion": 2
     },
@@ -2626,8 +2514,8 @@
       "name": "Route video request",
       "type": "n8n-nodes-base.switch",
       "position": [
-        1472,
-        48
+        1936,
+        864
       ],
       "typeVersion": 3.2
     },
@@ -2659,8 +2547,8 @@
       "name": "Generation permit available?",
       "type": "n8n-nodes-base.if",
       "position": [
-        5232,
-        1408
+        3024,
+        1984
       ],
       "typeVersion": 2.2
     },
@@ -2687,8 +2575,8 @@
       "name": "Read publishing slot ledger",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        3360,
-        -128
+        3888,
+        224
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -2721,8 +2609,8 @@
       "name": "Publishing slot ledger exists?",
       "type": "n8n-nodes-base.if",
       "position": [
-        3600,
-        -128
+        4176,
+        224
       ],
       "typeVersion": 2.2
     },
@@ -2827,8 +2715,8 @@
       "name": "Create publishing slot ledger",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        3824,
-        -16
+        4464,
+        448
       ],
       "typeVersion": 1.1
     },
@@ -2840,8 +2728,8 @@
       "name": "Workflow setup ready",
       "type": "n8n-nodes-base.code",
       "position": [
-        4032,
-        -144
+        4752,
+        224
       ],
       "typeVersion": 2
     },
@@ -2860,8 +2748,8 @@
       "name": "Publish approved videos on schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "position": [
-        592,
-        928
+        880,
+        1344
       ],
       "typeVersion": 1.2
     },
@@ -2873,8 +2761,8 @@
       "name": "Publishing request",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        928
+        1168,
+        1344
       ],
       "typeVersion": 2
     },
@@ -2901,8 +2789,8 @@
       "name": "Read approved delivery candidates",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2192,
-        2480
+        2448,
+        4000
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -2915,8 +2803,8 @@
       "name": "Select approved draft",
       "type": "n8n-nodes-base.code",
       "position": [
-        2432,
-        2480
+        2736,
+        4000
       ],
       "typeVersion": 2
     },
@@ -2948,8 +2836,8 @@
       "name": "Due approved draft selected?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2672,
-        2480
+        3024,
+        4000
       ],
       "typeVersion": 2.2
     },
@@ -2976,8 +2864,8 @@
       "name": "Read slot reservations",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2912,
-        2464
+        3312,
+        4000
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -2990,8 +2878,8 @@
       "name": "Reserve this publishing slot",
       "type": "n8n-nodes-base.code",
       "position": [
-        3152,
-        2464
+        3600,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3023,8 +2911,8 @@
       "name": "Publishing slot available?",
       "type": "n8n-nodes-base.if",
       "position": [
-        3392,
-        2464
+        3888,
+        4000
       ],
       "typeVersion": 2.2
     },
@@ -3135,8 +3023,8 @@
       "name": "Save slot reservation atomically",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        3632,
-        2448
+        4176,
+        4000
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -3149,8 +3037,8 @@
       "name": "Validate slot reservation",
       "type": "n8n-nodes-base.code",
       "position": [
-        3872,
-        2448
+        4464,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3182,8 +3070,8 @@
       "name": "Publishing slot reserved?",
       "type": "n8n-nodes-base.if",
       "position": [
-        4112,
-        2448
+        4752,
+        4000
       ],
       "typeVersion": 2.2
     },
@@ -3198,8 +3086,8 @@
       "name": "Create publishing media token",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        4352,
-        2432
+        5040,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3211,8 +3099,8 @@
       "name": "Claim approved delivery",
       "type": "n8n-nodes-base.code",
       "position": [
-        4592,
-        2432
+        5328,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3324,8 +3212,8 @@
       "name": "Save delivery claim atomically",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        4832,
-        2432
+        5616,
+        4000
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -3338,8 +3226,8 @@
       "name": "Validate delivery lease",
       "type": "n8n-nodes-base.code",
       "position": [
-        5072,
-        2432
+        5904,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3371,8 +3259,8 @@
       "name": "Delivery lease owned?",
       "type": "n8n-nodes-base.if",
       "position": [
-        5312,
-        2432
+        6192,
+        4000
       ],
       "typeVersion": 2.2
     },
@@ -3384,8 +3272,8 @@
       "name": "Plan delivery step",
       "type": "n8n-nodes-base.code",
       "position": [
-        5552,
-        2416
+        6480,
+        4000
       ],
       "typeVersion": 2
     },
@@ -3498,8 +3386,8 @@
       "name": "Save delivery checkpoint",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        5792,
-        2416
+        6768,
+        4000
       ],
       "typeVersion": 1.1
     },
@@ -3676,8 +3564,8 @@
       "name": "Route delivery action",
       "type": "n8n-nodes-base.switch",
       "position": [
-        6032,
-        2336
+        7056,
+        4000
       ],
       "typeVersion": 3.2
     },
@@ -3696,8 +3584,8 @@
       "name": "Publish Instagram through OAuth",
       "type": "n8n-nodes-base.facebookGraphApi",
       "position": [
-        6640,
-        2368
+        7632,
+        4000
       ],
       "typeVersion": 1,
       "credentials": {
@@ -3727,8 +3615,8 @@
       "name": "Read YouTube delivery status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        6640,
-        2576
+        7632,
+        4224
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -3758,8 +3646,8 @@
       "name": "Read original render for delivery",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        6640,
-        2784
+        7632,
+        4448
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -3787,8 +3675,8 @@
       "name": "Download approved original",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        6640,
-        3072
+        7632,
+        4672
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -3822,8 +3710,8 @@
       "name": "Approved original downloaded?",
       "type": "n8n-nodes-base.if",
       "position": [
-        6896,
-        3072
+        7920,
+        4672
       ],
       "typeVersion": 2.2
     },
@@ -3839,8 +3727,8 @@
       "name": "Extract delivery video bytes",
       "type": "n8n-nodes-base.extractFromFile",
       "position": [
-        7152,
-        3072
+        8208,
+        4672
       ],
       "typeVersion": 1.1,
       "onError": "continueRegularOutput"
@@ -3854,8 +3742,8 @@
       "name": "Hash delivery MP4",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        7408,
-        3072
+        8496,
+        4672
       ],
       "typeVersion": 2,
       "onError": "continueRegularOutput"
@@ -3868,8 +3756,8 @@
       "name": "Validate delivery MP4",
       "type": "n8n-nodes-base.code",
       "position": [
-        7664,
-        3072
+        8784,
+        4672
       ],
       "typeVersion": 2
     },
@@ -3881,8 +3769,8 @@
       "name": "Restore verified YouTube upload",
       "type": "n8n-nodes-base.code",
       "position": [
-        6672,
-        3408
+        7632,
+        4896
       ],
       "typeVersion": 2
     },
@@ -3907,8 +3795,8 @@
       "name": "Upload approved YouTube video",
       "type": "n8n-nodes-base.youTube",
       "position": [
-        6960,
-        3408
+        7920,
+        4896
       ],
       "typeVersion": 1,
       "credentials": {
@@ -3927,8 +3815,8 @@
       "name": "Wait for social processing",
       "type": "n8n-nodes-base.wait",
       "position": [
-        6656,
-        1808
+        7632,
+        5120
       ],
       "webhookId": "3ddbd085-d2d6-4e84-9453-bb3d9c082e4c",
       "typeVersion": 1.1
@@ -3941,8 +3829,8 @@
       "name": "Capture delivery response",
       "type": "n8n-nodes-base.code",
       "position": [
-        6624,
-        2080
+        9216.0,
+        4224
       ],
       "typeVersion": 2
     },
@@ -3954,8 +3842,8 @@
       "name": "Delivery receipt",
       "type": "n8n-nodes-base.code",
       "position": [
-        2912,
-        2736
+        7056,
+        4224
       ],
       "typeVersion": 2
     },
@@ -3974,8 +3862,8 @@
       "name": "Check approved queue daily",
       "type": "n8n-nodes-base.scheduleTrigger",
       "position": [
-        592,
-        1136
+        880,
+        1568
       ],
       "typeVersion": 1.2
     },
@@ -3987,8 +3875,8 @@
       "name": "Queue overview request",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        1136
+        1168,
+        1568
       ],
       "typeVersion": 2
     },
@@ -4015,8 +3903,8 @@
       "name": "Read approved queue overview",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2192,
-        1504
+        80,
+        1536
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -4029,8 +3917,8 @@
       "name": "Approved queue overview",
       "type": "n8n-nodes-base.code",
       "position": [
-        2480,
-        1504
+        368,
+        1536
       ],
       "typeVersion": 2
     },
@@ -4044,8 +3932,8 @@
       "name": "Serve reviewed video media",
       "type": "n8n-nodes-base.webhook",
       "position": [
-        592,
-        1344
+        880,
+        1792
       ],
       "webhookId": "5b7c7a9a-f327-5241-af8d-f3b075fbb168",
       "typeVersion": 2.1
@@ -4058,8 +3946,8 @@
       "name": "Validate media request",
       "type": "n8n-nodes-base.code",
       "position": [
-        832,
-        1344
+        1168,
+        1792
       ],
       "typeVersion": 2
     },
@@ -4091,8 +3979,8 @@
       "name": "Media request valid?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2176,
-        3024
+        2448,
+        4800
       ],
       "typeVersion": 2.2
     },
@@ -4119,8 +4007,8 @@
       "name": "Read authorized video",
       "type": "n8n-nodes-base.dataTable",
       "position": [
-        2416,
-        3024
+        2736,
+        4800
       ],
       "typeVersion": 1.1,
       "alwaysOutputData": true
@@ -4133,8 +4021,8 @@
       "name": "Authorize media capability",
       "type": "n8n-nodes-base.code",
       "position": [
-        2656,
-        3024
+        3024,
+        4800
       ],
       "typeVersion": 2
     },
@@ -4166,8 +4054,8 @@
       "name": "Media capability valid?",
       "type": "n8n-nodes-base.if",
       "position": [
-        2896,
-        3024
+        3312,
+        4800
       ],
       "typeVersion": 2.2
     },
@@ -4184,8 +4072,8 @@
       "name": "Refresh authorized render URL",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        3136,
-        3008
+        3600,
+        4800
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -4203,8 +4091,8 @@
       "name": "Read authorized render URL",
       "type": "n8n-nodes-base.code",
       "position": [
-        3376,
-        3008
+        3888,
+        4800
       ],
       "typeVersion": 2
     },
@@ -4236,8 +4124,8 @@
       "name": "Original render available?",
       "type": "n8n-nodes-base.if",
       "position": [
-        3616,
-        3008
+        4176,
+        4800
       ],
       "typeVersion": 2.2
     },
@@ -4257,8 +4145,8 @@
       "name": "Read authorized original bytes",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        3856,
-        2992
+        4464,
+        4800
       ],
       "retryOnFail": false,
       "typeVersion": 4.2,
@@ -4292,8 +4180,8 @@
       "name": "Authorized original downloaded?",
       "type": "n8n-nodes-base.if",
       "position": [
-        4096,
-        2992
+        4752,
+        4800
       ],
       "typeVersion": 2.2
     },
@@ -4309,8 +4197,8 @@
       "name": "Extract authorized video bytes",
       "type": "n8n-nodes-base.extractFromFile",
       "position": [
-        4336,
-        2976
+        5040,
+        4800
       ],
       "typeVersion": 1.1,
       "onError": "continueRegularOutput"
@@ -4324,8 +4212,8 @@
       "name": "Hash authorized video",
       "type": "n8n-nodes-base.crypto",
       "position": [
-        4576,
-        2976
+        5328,
+        4800
       ],
       "typeVersion": 2,
       "onError": "continueRegularOutput"
@@ -4338,8 +4226,8 @@
       "name": "Verify approved media hash",
       "type": "n8n-nodes-base.code",
       "position": [
-        4816,
-        2976
+        5616,
+        4800
       ],
       "typeVersion": 2
     },
@@ -4371,8 +4259,8 @@
       "name": "Approved media verified?",
       "type": "n8n-nodes-base.if",
       "position": [
-        5056,
-        2976
+        5904,
+        4800
       ],
       "typeVersion": 2.2
     },
@@ -4403,8 +4291,8 @@
       "name": "Return approved MP4",
       "type": "n8n-nodes-base.respondToWebhook",
       "position": [
-        5280,
-        2960
+        6192,
+        4800
       ],
       "typeVersion": 1.4
     },
@@ -4420,8 +4308,8 @@
       "name": "Return media error",
       "type": "n8n-nodes-base.respondToWebhook",
       "position": [
-        2416,
-        3296
+        6192,
+        5024
       ],
       "typeVersion": 1.4
     },
@@ -4433,8 +4321,8 @@
       "name": "Prepare protected video form",
       "type": "n8n-nodes-base.code",
       "position": [
-        592,
-        1600
+        880,
+        2016
       ],
       "typeVersion": 2
     },
@@ -4466,8 +4354,8 @@
       "name": "Archive completed video?",
       "type": "n8n-nodes-base.if",
       "position": [
-        4960,
-        -176
+        5072,
+        224
       ],
       "typeVersion": 2
     },
@@ -4479,8 +4367,8 @@
       "name": "Prepare Dropbox MP4",
       "type": "n8n-nodes-base.code",
       "position": [
-        5216,
-        -192
+        5360,
+        224
       ],
       "typeVersion": 2
     },
@@ -4495,8 +4383,8 @@
       "type": "n8n-nodes-base.dropbox",
       "maxTries": 3,
       "position": [
-        5472,
-        -192
+        5648,
+        224
       ],
       "retryOnFail": true,
       "typeVersion": 1,
@@ -4517,8 +4405,8 @@
       "name": "Record Dropbox archive",
       "type": "n8n-nodes-base.code",
       "position": [
-        5728,
-        -192
+        5936,
+        224
       ],
       "typeVersion": 2
     }

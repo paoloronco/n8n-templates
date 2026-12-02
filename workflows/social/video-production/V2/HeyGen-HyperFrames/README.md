@@ -2,7 +2,7 @@
 
 ## Creator Portal candidate #23115
 
-The main workflow JSON is the exact reviewed candidate (changes requested; selected in the open Creator Portal tab for Paolo’s visual review, not resubmitted). The changes shorten the sticky-note documentation while preserving operational nodes, IDs, connections and the owner’s canvas geometry. [Existing submission](https://creators.n8n.io/workflows/23115). Final submission is manual.
+The JSON is a new presentation revision for [existing submission #23115](https://creators.n8n.io/workflows/23115). It repositions all 124 operational nodes and rewrites all 17 current notes. Operational definitions, surviving node IDs, connections and workflow settings are unchanged. The revised file was inspected in a fresh inactive n8n canvas; the temporary preview was archived without execution. No new Creator Portal submission has been performed. Paolo reviews and submits manually. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
 
 
 ## Documentation links
@@ -70,4 +70,4 @@ This is V2 HeyGen Voice + HyperFrames. V1 uses a local worker and has a separate
 
 ## Canvas and template review
 
-This revision contains 148 nodes: 124 operational nodes and 24 sticky notes. The owner-reviewed HeyGen canvas is the layout reference. The overview uses the required How it works and Setup headings; white section notes contain only titles. Common nodes and note frames have identical positions in both providers. Provider rendering, recovery, authentication, audio-input and output-resolution contracts remain intact. Workflow JSON contains no selected personal credential IDs, owner workflow/instance metadata, personal support links, owner branding or production-content examples. Third-party bundled licenses are retained.
+This revision contains 141 nodes: 124 operational nodes and 17 sticky notes. Seven former note frames are merged into related functional sections. The yellow overview has 219 words with How it works, Setup and Customization headings. White sections explain their purpose and configuration in fewer than 50 words each. Rows are aligned within the intake, rendering, review, approval, delivery and media bands. This layout is specific to the HeyGen edition; the NextCut canvas is unchanged. Provider rendering, recovery, authentication, audio-input and output-resolution contracts remain intact. The export has no selected personal credential IDs, workflow/instance metadata or production examples. Live managed rendering and social delivery remain unverified. Third-party bundled licenses are retained.

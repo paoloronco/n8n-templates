@@ -54,4 +54,8 @@ Read the linked provider guide for complete setup and recovery. No local rendere
 
 ## Canvas and template review
 
-This revision contains 148 nodes: 124 operational nodes and 24 sticky notes. The owner-reviewed HeyGen canvas is the layout reference. The overview uses the required How it works and Setup headings; white section notes contain only titles. Common nodes and note frames have identical positions in both providers. Provider rendering, recovery, authentication, audio-input and output-resolution contracts remain intact. Workflow JSON contains no selected personal credential IDs, owner workflow/instance metadata, personal support links, owner branding or production-content examples. Third-party bundled licenses are retained.
+This revision contains 141 nodes: 124 operational nodes and 17 sticky notes. Seven former note frames are merged into related functional sections. The yellow overview has 219 words with How it works, Setup and Customization headings. White sections explain their purpose and configuration in fewer than 50 words each. Rows are aligned within the intake, rendering, review, approval, delivery and media bands. This layout is specific to the HeyGen edition; the NextCut canvas is unchanged. Provider rendering, recovery, authentication, audio-input and output-resolution contracts remain intact. The export has no selected personal credential IDs, workflow/instance metadata or production examples. Live managed rendering and social delivery remain unverified. Third-party bundled licenses are retained.
+
+## Canvas presentation revision
+
+The current JSON contains 124 operational nodes and 17 sticky notes. Note text, frames and node positions are revised; operational parameters, node IDs, connections and settings are preserved. [Canvas review](CANVAS-REVIEW.md) records the exact source comparison, native import scope and remaining provider-test limitations.

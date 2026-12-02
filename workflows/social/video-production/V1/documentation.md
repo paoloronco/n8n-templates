@@ -166,3 +166,8 @@ Dependencies are pinned in `package-lock.json` and `requirements.txt`. HyperFram
 The supplied renderer uses plain example cards, the generic `sans-serif` font family and an editable accent. No production footage, branded layouts, logos, custom fonts, personal copy or original media are included. The `wall_text`, `hook_demo`, `custom_motion` and `slideshow` values are retained as input-compatible layout choices. Replace the fictional paper-bookmark brief and customize the renderer with your own visual identity.
 
 Runtime package version: **2.0.2**. The renderer cache revision is **2.0.4**, so newly rendered jobs do not reuse the older visual preset. Already approved files and provider receipts remain unchanged in an operator's existing state; start public-template tests with a fresh state directory.
+
+
+## Canvas presentation revision
+
+The current JSON contains 65 operational nodes and 11 sticky notes. Note text, frames and node positions are revised; operational parameters, node IDs, connections and settings are preserved. [Canvas review](CANVAS-REVIEW.md) records the exact source comparison, native import scope and remaining provider-test limitations.

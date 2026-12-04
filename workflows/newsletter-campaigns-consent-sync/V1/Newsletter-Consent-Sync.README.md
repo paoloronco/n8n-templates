@@ -1,14 +1,41 @@
 # Newsletter Consent Sync
 
-### How it works
-Keep a Notion contact directory aligned with canonical newsletter consent in Firestore. Authenticated account events and scheduled reconciliation create or update contacts in order. Separate branches validate unsubscribe links, conditionally revoke historical consent, erase marketing data for verified account deletions and reconcile permanent delivery failures from two IMAP mailboxes. Optional Resend callbacks handle provider suppressions. This workflow does not send newsletter campaigns; pair it with Newsletter Campaigns.
+Automate newsletter contact synchronization, consent management, unsubscribe requests and email suppression across Firestore, Notion and email providers.
 
-### Setup
-1. Use the accompanying configuration package. Fill `config.json` from its example and run `python configure.py config.json --out configured` before importing the configured files.
-2. Set your Google Cloud project, Firestore collections, Notion data source IDs, public unsubscribe URL and webhook authentication. Adapt the supplied SaaS account, page and plan mappings to your records.
-3. Connect Notion, Firestore and both required IMAP credentials. The optional Resend branch requires `n8n-nodes-resend` and provider credentials; configure or remove unused branches.
-4. Implement the documented consent API contract. Its backend is required and is not included in this JSON.
-5. Keep triggers inactive until account ordering, unsubscribe renewal, account cleanup and bounce recovery have been tested with your backend and providers. These live acceptance tests have not been performed for the generic template.
+## How it works
 
-### Customization
-Adjust reconciliation schedules and mappings while preserving canonical consent, event ordering and retry receipts.
+- Receives authenticated subscription and account events through webhooks.
+- Synchronizes contact profiles from Firestore to Notion every 6 hours.
+- Validates incoming events and prevents duplicate or outdated updates.
+- Processes unsubscribe requests and consent revocations.
+- Removes associated marketing data upon account deletion.
+- Handles permanent SMTP bounces through IMAP, with automatic recovery of pending revocations.
+- Optionally processes Resend bounces, complaints and suppression events.
+
+## Setup
+
+1. Configure Notion, Google Cloud Firestore, IMAP and HTTP Header Auth credentials.
+2. Use the configuration package to set project IDs, Notion data source IDs and backend URLs.
+3. Configure the Firestore collections and required Notion data sources: Contacts, Deliveries and Campaigns.
+4. Implement the required consent API contract.
+5. Configure the optional Resend integration or remove its branch.
+6. Test synchronization, unsubscribe requests and bounce handling before activation.
+
+## Customization
+
+- **Contact mapping:** Adapt Firestore fields and Notion properties.
+- **Scheduling:** Adjust synchronization and bounce recovery intervals.
+- **Branding:** Customize unsubscribe confirmation pages.
+- **Integrations:** Adapt backend endpoints, IMAP mailboxes and email provider integrations.
+
+## Additional info
+
+Firestore remains the source of truth for marketing consent, while Notion maintains the synchronized contact directory.
+
+Designed to work alongside Newsletter Campaigns. This workflow does not send marketing emails.
+
+A compatible external consent backend is required and not included.
+
+The optional Resend integration requires the `n8n-nodes-resend` community package.
+
+Avoid overlapping synchronization processes and validate all consent revocation scenarios before production use.

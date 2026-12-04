@@ -1,17 +1,17 @@
 {
-  "name": "Archive Gmail invoice PDFs to SFTP with Google Sheets and review queue",
+  "name": "Archive Gmail invoice PDFs to SFTP with duplicate checks and review queue",
   "nodes": [
     {
       "parameters": {
         "jsCode": "const items=$input.all();\nconst groups=new Map();\nfor(let i=0;i<items.length;i++){\n const j=items[i].json;\n if(!j.sourceMessageId||!j.sourceAttachmentKey||!j.invoiceNumber) throw new Error('Missing saved CloudProvider source identity');\n const key=j.sourceMessageId+'|'+j.invoiceNumber;\n if(!groups.has(key)) groups.set(key,{json:{...j,savedDocuments:[]},pairedItem:{item:i}});\n const g=groups.get(key),r=g.json;\n if(r.date!==j.date || r.amount!==j.amount || (r.account&&j.account&&r.account!==j.account)) throw new Error('CloudProvider invoice metadata conflict');\n if(r.savedDocuments.some(d=>d.sourceAttachmentKey===j.sourceAttachmentKey||d.fileName===j.fileName)) throw new Error('CloudProvider duplicate saved attachment or filename conflict');\n r.account=r.account||j.account;\n r.fileName=j.registerFileName||r.fileName;\n r.savedDocuments.push({sourceAttachmentKey:j.sourceAttachmentKey,fileName:j.fileName,targetPath:j.targetPath});\n if(j.documentKind==='invoice') r.fileName=j.fileName;\n}\nreturn [...groups.values()];\n"
       },
-      "id": "f11f4e6e-2c9a-490c-9564-7d5ba7174614",
+      "id": "e2f52b86-28be-402a-a04b-ee1e13f78ece",
       "name": "Prepare cloud register",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6400,
-        3120
+        3952,
+        2032
       ]
     },
     {
@@ -19,13 +19,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "if(!Array.isArray($json.labelIds) || !$json.labelIds.includes('TRASH')) throw new Error('Gmail did not confirm the email is in Trash');\nreturn {json:{sourceMessageId:$json.id,trashed:true,labelIds:$json.labelIds}};"
       },
-      "id": "44f0c2ec-0b3e-4e12-b466-b07d9d71eb53",
+      "id": "c5488846-1a34-48c3-ab49-e3a5625527fe",
       "name": "Verify invoice email trashed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6192,
-        1488
+        3744,
+        400
       ]
     },
     {
@@ -36,7 +36,7 @@
         "nodeCredentialType": "gmailOAuth2",
         "options": {}
       },
-      "id": "fa264844-cc20-47d4-91dd-833fad31cbee",
+      "id": "5fc14e91-c992-4516-840e-e119fef4d21c",
       "name": "Gmail - Trash archived invoice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -44,8 +44,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        5920,
-        1488
+        3472,
+        400
       ]
     },
     {
@@ -72,26 +72,26 @@
         },
         "options": {}
       },
-      "id": "d17b9547-769e-480b-81f2-69adff174474",
+      "id": "b6d1947b-cfd1-4e24-9b12-1f9068f6a6f5",
       "name": "Filter hosting invoices",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        5648,
-        3328
+        3200,
+        2240
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map((item,i)=>{\n const src=$(\"Restore hosting invoice\").itemMatching(i).json;\n const row=item.json;\n if(!src.sourceMessageId || !src.sourceAttachmentKey || String(row.invoiceNumber ?? row['Numero Fattura'] ?? '')!==src.invoiceNumber)\n   throw new Error('Invoice register confirmation mismatch; email retained');\n if(row.File!==undefined && row.File!==src.fileName)throw new Error('Invoice filename confirmation mismatch; email retained');\n return {json:{status:'archived',sourceMessageId:src.sourceMessageId,sourceAttachmentKey:src.sourceAttachmentKey,\n  invoiceNumber:src.invoiceNumber,fileName:src.fileName},pairedItem:{item:i}};\n});"
       },
-      "id": "7b177194-208a-4460-995c-435eed483f8c",
+      "id": "d91d11df-15b7-44e6-a31d-30b6dcbbbc7c",
       "name": "Confirm hosting archive",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6880,
-        3328
+        4432,
+        2240
       ]
     },
     {
@@ -99,13 +99,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$('Parse invoice and canonical name').item;\nif (!src?.json?.sourceMessageId || !src?.binary?.data) throw new Error('Parsed item or PDF missing; refusing to continue');\nreturn {json:src.json,binary:src.binary};"
       },
-      "id": "e150a9e9-dcf0-4a48-86c7-f943b67c7ea9",
+      "id": "b9d7c10c-535c-4d9e-bb1b-23dc3817c7c7",
       "name": "Restore hosting invoice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6128,
-        3328
+        3680,
+        2240
       ]
     },
     {
@@ -180,7 +180,7 @@
         },
         "options": {}
       },
-      "id": "8debd6ce-98d4-44bd-bc90-050759782292",
+      "id": "df209e3e-6326-416e-863e-376c0a4470b9",
       "name": "Register hosting invoice",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -188,8 +188,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        6640,
-        3328
+        4192,
+        2240
       ]
     },
     {
@@ -199,7 +199,7 @@
         "path": "={{ $json.targetPath }}",
         "options": {}
       },
-      "id": "a6c5245c-43c6-4b91-b97d-8ef2435af82f",
+      "id": "d8fc2a5f-957a-4526-9633-dd85b7295dfc",
       "name": "Upload hosting PDFs",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
@@ -207,21 +207,21 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        5904,
-        3328
+        3456,
+        2240
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map((item,i)=>{\n const src=$(\"Prepare cloud register\").itemMatching(i).json;\n const row=item.json;\n if(!src.sourceMessageId || !src.sourceAttachmentKey || String(row.invoiceNumber ?? row['Numero Fattura'] ?? '')!==src.invoiceNumber)\n   throw new Error('Invoice register confirmation mismatch; email retained');\n if(row.File!==undefined && row.File!==src.fileName)throw new Error('Invoice filename confirmation mismatch; email retained');\n return {json:{status:'archived',sourceMessageId:src.sourceMessageId,sourceAttachmentKey:src.sourceAttachmentKey,\n  invoiceNumber:src.invoiceNumber,fileName:src.fileName},pairedItem:{item:i}};\n});"
       },
-      "id": "9db32535-921b-4857-a2d1-f3a7b56fcccf",
+      "id": "2cf835d6-f008-4aa3-a533-3a8c173e030a",
       "name": "Confirm cloud archive",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6880,
-        3120
+        4432,
+        2032
       ]
     },
     {
@@ -229,26 +229,26 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$('Parse invoice and canonical name').item;\nif (!src?.json?.sourceMessageId || !src?.binary?.data) throw new Error('Parsed item or PDF missing; refusing to continue');\nreturn {json:src.json,binary:src.binary};"
       },
-      "id": "202ba872-18a9-4484-be6e-0d53292f109b",
+      "id": "3656ebde-77fb-4bfd-86fd-409ce0bdfbec",
       "name": "Restore cloud invoice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6128,
-        3120
+        3680,
+        2032
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map((item,i)=>{\n const src=$(\"Restore internet invoice\").itemMatching(i).json;\n const row=item.json;\n if(!src.sourceMessageId || !src.sourceAttachmentKey || String(row.invoiceNumber ?? row['Numero Fattura'] ?? '')!==src.invoiceNumber)\n   throw new Error('Invoice register confirmation mismatch; email retained');\n if(row.File!==undefined && row.File!==src.fileName)throw new Error('Invoice filename confirmation mismatch; email retained');\n return {json:{status:'archived',sourceMessageId:src.sourceMessageId,sourceAttachmentKey:src.sourceAttachmentKey,\n  invoiceNumber:src.invoiceNumber,fileName:src.fileName},pairedItem:{item:i}};\n});"
       },
-      "id": "882e5ec8-8b83-4021-b331-7c4f5c32dd8a",
+      "id": "643393ba-2a00-435a-9133-31279fa6f803",
       "name": "Confirm internet archive",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6880,
-        2912
+        4432,
+        1824
       ]
     },
     {
@@ -256,26 +256,26 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$('Parse invoice and canonical name').item;\nif (!src?.json?.sourceMessageId || !src?.binary?.data) throw new Error('Parsed item or PDF missing; refusing to continue');\nreturn {json:src.json,binary:src.binary};"
       },
-      "id": "618295a7-f00c-4e64-b7dc-56843ce0a8ed",
+      "id": "8b58b141-bba1-4a92-a670-1e007f8794ee",
       "name": "Restore internet invoice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6128,
-        2912
+        3680,
+        1824
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map((item,i)=>{\n const src=$(\"Restore utility invoice\").itemMatching(i).json;\n const row=item.json;\n if(!src.sourceMessageId || !src.sourceAttachmentKey || String(row.invoiceNumber ?? row['Numero Fattura'] ?? '')!==src.invoiceNumber)\n   throw new Error('Invoice register confirmation mismatch; email retained');\n if(row.File!==undefined && row.File!==src.fileName)throw new Error('Invoice filename confirmation mismatch; email retained');\n return {json:{status:'archived',sourceMessageId:src.sourceMessageId,sourceAttachmentKey:src.sourceAttachmentKey,\n  invoiceNumber:src.invoiceNumber,fileName:src.fileName},pairedItem:{item:i}};\n});"
       },
-      "id": "8181a067-1c7b-4b0e-9043-a0328aa1e038",
+      "id": "a3c5f3d3-f0dd-4a95-b9e4-588a535303ee",
       "name": "Confirm utility archive",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6880,
-        2704
+        4432,
+        1616
       ]
     },
     {
@@ -283,13 +283,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$('Parse invoice and canonical name').item;\nif (!src?.json?.sourceMessageId || !src?.binary?.data) throw new Error('Parsed item or PDF missing; refusing to continue');\nreturn {json:src.json,binary:src.binary};"
       },
-      "id": "6810d5b7-6e6f-41d1-ada4-4e2a67963d2f",
+      "id": "d295434d-0629-46d4-81db-3fccf2b5b221",
       "name": "Restore utility invoice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6128,
-        2704
+        3680,
+        1616
       ]
     },
     {
@@ -390,7 +390,7 @@
         },
         "options": {}
       },
-      "id": "c1069f87-2256-4953-a41c-c10d0d852676",
+      "id": "0a181a2a-064f-45d2-9d8e-9f856e195cad",
       "name": "Register cloud invoice",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -398,8 +398,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        6640,
-        3120
+        4192,
+        2032
       ]
     },
     {
@@ -409,7 +409,7 @@
         "path": "={{ $json.targetPath }}",
         "options": {}
       },
-      "id": "d4d43cf0-8001-4dfb-b73d-b21873e6e219",
+      "id": "21d8a672-3c18-4596-9d9a-d7173703357f",
       "name": "Upload cloud PDFs",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
@@ -417,8 +417,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        5904,
-        3120
+        3456,
+        2032
       ]
     },
     {
@@ -445,13 +445,13 @@
         },
         "options": {}
       },
-      "id": "068b17bc-3bdb-4a6c-8915-0fc023fe563e",
+      "id": "0902339f-9f9f-4683-b146-d487024dddfe",
       "name": "Filter cloud invoices",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        5648,
-        3120
+        3200,
+        2032
       ]
     },
     {
@@ -553,7 +553,7 @@
         },
         "options": {}
       },
-      "id": "ad405e12-6572-4850-a585-2259d415f287",
+      "id": "d5a22af3-ba29-4625-9961-ded1b6efcc43",
       "name": "Register internet invoice",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -561,8 +561,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        6640,
-        2912
+        4192,
+        1824
       ]
     },
     {
@@ -572,7 +572,7 @@
         "path": "={{ $json.targetPath }}",
         "options": {}
       },
-      "id": "8ac3037b-286c-41c8-bd3e-f58d4a1d0258",
+      "id": "7998354f-3809-4fbd-bcc3-d1da0355f627",
       "name": "Upload internet PDFs",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
@@ -580,8 +580,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        5904,
-        2912
+        3456,
+        1824
       ]
     },
     {
@@ -608,13 +608,13 @@
         },
         "options": {}
       },
-      "id": "278b443f-0a73-4532-b55f-175bf222f963",
+      "id": "1a886795-d982-430f-9b90-4a8e1af993d3",
       "name": "Filter internet invoices",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        5648,
-        2912
+        3200,
+        1824
       ]
     },
     {
@@ -715,7 +715,7 @@
         },
         "options": {}
       },
-      "id": "610b1914-1b96-4f3b-89c0-cff6af077439",
+      "id": "eb88181d-d0f9-4bc2-ae93-7dfda8ecd670",
       "name": "Register utility invoice",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -723,8 +723,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        6640,
-        2704
+        4192,
+        1616
       ]
     },
     {
@@ -734,7 +734,7 @@
         "path": "={{ $json.targetPath }}",
         "options": {}
       },
-      "id": "649cf025-d984-4792-9e84-9c8f5b6feefe",
+      "id": "42352da8-a2e5-4af4-8d57-2c23a9bbc87a",
       "name": "Upload utility PDFs",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
@@ -742,8 +742,8 @@
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "position": [
-        5904,
-        2704
+        3456,
+        1616
       ]
     },
     {
@@ -770,13 +770,13 @@
         },
         "options": {}
       },
-      "id": "da32893f-da97-495f-b9cf-eb7320c48565",
+      "id": "77810816-d3a7-442f-b700-300e6642a34b",
       "name": "Filter utility invoices",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        5648,
-        2704
+        3200,
+        1616
       ]
     },
     {
@@ -784,13 +784,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "try {\n  const parsed = (() => {\nconst source = $('Normalize PDF binary').item;\nif (!source?.json) throw new Error('Missing paired source PDF');\nconst bin = source.binary || {};\nconst b = bin.data || {};\nconst text = String(item.json.text || item.json.data || item.json.output || item.json.content || item.json.document || '').replace(/\\r/g,'');\nif (text.trim().length < 30) throw new Error('Empty or image-only PDF: OCR needed');\nconst subject = String(source.json.subject || '');\nconst from = String(source.json.from?.text || source.json.from || source.json.sender || '').toLowerCase();\nfunction normDate(y,m,d){return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}\nfunction ymd(s){return String(s||'').replace(/-/g,'')}\nfunction money(v){ if(v==null) return null; let s=String(v).replace(/\\s|€/g,''); if(s.includes(',')&&s.includes('.')) s=s.replace(/\\./g,'').replace(',','.'); else s=s.replace(',','.'); const n=Number(s.replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?Math.round(n*100)/100:null; }\nfunction m1(pat){ const m=text.match(pat); return m?m[1]:null; }\nfunction dateFromText(){\n for (const pat of [/(?:Data fattura|DATA FATTURA|Data del documento|Documento del|Invoice date|Data)\\D{0,35}(\\d{1,2})[/-](\\d{1,2})[/-](20\\d{2})/i,/(\\d{1,2})[/-](\\d{1,2})[/-](20\\d{2})/]) { const m=text.match(pat); if(m) return normDate(m[3],m[2],m[1]); }\n for (const pat of [/(?:Invoice date|Date of invoice|Rechnungsdatum)\\D{0,35}(\\d{1,2})[./-](\\d{1,2})[./-](20\\d{2})/i, /(?:Invoice date|Date of invoice|Rechnungsdatum)\\D{0,35}(20\\d{2})[-/.](\\d{1,2})[-/.](\\d{1,2})/i]) { const m=text.match(pat); if(m) return m[1].length===4?normDate(m[1],m[2],m[3]):normDate(m[3],m[2],m[1]); }\n return '';\n}\nlet provider='', type='', invoice='', date='', amount=null, account='', tab='', folder='';\nif (from.includes('utility-provider') || /Utility Provider/i.test(text+subject)) {\n provider='UtilityProvider';\n const head=(text.slice(0,5000)+' '+subject);\n const luce=/bolletta\\s+luce/i.test(head) || /fornitura:\\s*energia\\s+elettrica/i.test(head) || /\\bkWh\\b/i.test(head);\n const gas=/bolletta\\s+gas/i.test(head) || /fornitura:\\s*gas/i.test(head) || /\\bSmc\\b/i.test(head);\n if (luce && !gas) type='electricity'; else if (gas && !luce) type='gas'; else throw new Error(`UtilityProvider type ambiguous: luce=${luce} gas=${gas} file=${b.fileName||''} subject=${subject}`);\n invoice=m1(/(UT-\\d{4}-\\d+)/i) || (b.fileName||'').match(/(UT-\\d{4}-\\d+)/i)?.[1] || m1(/(?:NUMERO FATTURA ELETTRONICA VALIDA AI FINI FISCALI|Fattura n:)\\s*([A-Z0-9-]+)/i) || '';\n date=dateFromText();\n amount=money(m1(/Questo mese dovrai pagare\\s*\\n\\s*([0-9]+[,.][0-9]{2})\\s*€/i) || m1(/Totale:\\s*([0-9]+[,.][0-9]{2})\\s*€/i) || m1(/Totale importo da pagare\\s*\\n\\s*€?\\s*([0-9]+[,.][0-9]{2})/i) || m1(/Totale \\(IVA inclusa\\)\\s*:?\\s*([0-9]+[,.][0-9]{2})/i) || m1(/TOTALE DA PAGARE\\s*([0-9]+[,.][0-9]{2})/i));\n tab='Utilities'; folder=`/invoices/utilities/${type}`;\n} else if (from.includes('internet-provider') || /Internet Provider/i.test(text+subject)) {\n provider='InternetProvider'; type='internet'; invoice=(text.match(/(\\d{5,})\\s*\\/\\s*([A-Z])\\s*\\/\\s*(20\\d{2})/)||[]).slice(1).join('-') || '';\n date=dateFromText(); amount=money(m1(/TOTALE\\s+FATTURA\\s*([0-9]+[,.][0-9]{2})/i)); tab='Internet'; folder='/invoices/internet';\n} else if (from.includes('hosting-provider') || /Hosting Provider/i.test(text+subject)) {\n provider='HostingProvider'; type='cloud';\n invoice=m1(/(?:Invoice\\s*(?:number|no\\.?|#)|Rechnungs(?:nummer|nr\\.? )|Invoice\\s*No\\.?|Fattura\\s*n\\.?)[\\s:#-]*([A-Z0-9][A-Z0-9\\/-]{3,})/i) || String(b.fileName||'').match(/(?:invoice|rechnung)[-_\\s]*([0-9]{5,})/i)?.[1] || '';\n date=dateFromText();\n // HostingProvider overview: Service | Period | Total (excl. VAT) | Tax | Total.\n // Read the final total on the overview row, not the net amount.\n // PDF extraction may put each table cell on a separate line.\n // Restrict extraction to Overview, before payment instructions / product details.\n const overview=text.match(/\\bOverview\\b([\\s\\S]*?)(?:Please pay|Click here|Due upon receipt|\\bProduct\\s+count\\b)/i)?.[1] || '';\n const overviewLines=overview.split('\\n').map(x=>x.trim()).filter(Boolean);\n let gross=null, net=null, vat=null, service='';\n const amounts=[...overview.matchAll(/€\\s*([\\d.,]+[.,]\\d{2})(?!\\d)/g)].map(m=>money(m[1]));\n // In the HostingProvider Overview each service row ends in net, tax, gross.\n // The last three monetary values in the overview are the final totals.\n if(amounts.length>=3 && amounts.length%3===0) {\n   net=amounts[amounts.length-3];\n   vat=amounts[amounts.length-2];\n   gross=amounts[amounts.length-1];\n }\n // Require arithmetic consistency; never silently fall back to net.\n if(gross===null || net===null || vat===null || Math.abs((net+vat)-gross)>0.02)\n   throw new Error(`HostingProvider Overview totals invalid: monetary values=${JSON.stringify(amounts)}`);\n amount=gross;\n const productMatch=text.match(/\\b(ST\\d+\\s+Storage Plan|(?:VM|ST)\\d+[A-Z0-9-]*\\s+[^\\n€]{0,65}|Storage Plan|Cloud Server)\\b/i);\n service=productMatch?.[1]?.trim() || overviewLines.find(l=>/^(?:Storage|Cloud|Server|Domain|Web Hosting|Managed|Networking)\\s+\\d{2}\\/20\\d{2}/i.test(l))?.split(/\\s+\\d{2}\\/20\\d{2}/)[0] || '';\n account=m1(/(?:Customer\\s*(?:number|ID)|Kundennummer|Client\\s*ID)[\\s:#-]*([A-Z0-9-]+)/i)||'';\n item.json.service=service;\n item.json.netAmount=net;\n item.json.vatAmount=vat;\n tab='Hosting'; folder='/invoices/hosting';\n} else if (from.includes('cloud-provider') || /Cloud Provider/i.test(text+subject)) {\n provider='CloudProvider'; type='cloud'; invoice=m1(/(CINV\\d+)/i) || ''; date=dateFromText();\n // Google summary dates are localized and can precede the extracted labels.\n if(!date) {\n   const months={gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};\n   const dm=text.match(/(?:Data fattura\\s*[:.]?\\s*|\\.{3,}\\s*)(\\d{1,2})\\s+(gen(?:naio)?|feb(?:braio)?|mar(?:zo)?|apr(?:ile)?|mag(?:gio)?|giu(?:gno)?|lug(?:lio)?|ago(?:sto)?|set(?:tembre)?|ott(?:obre)?|nov(?:embre)?|dic(?:embre)?)\\.?\\s+(20\\d{2})/i);\n   if(dm) {\n     const y=Number(dm[3]),m=months[dm[2].slice(0,3).toLowerCase()],d=Number(dm[1]);\n     const dt=new Date(Date.UTC(y,m-1,d));\n     if(dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d) date=normDate(y,m,d);\n   }\n }\n account=m1(/ID account\\s*[:.]?\\s*([0-9A-Z]{6}-[0-9A-Z]{6}-[0-9A-Z]{6})/i)||m1(/\\b([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})\\b/i)||'';\n const explicitTotal=m1(/Importo totale\\s*:?\\s*€?\\s*(-?[0-9]+[,.][0-9]{2})/i);\n if(explicitTotal!==null) amount=money(explicitTotal);\n else {\n   // Extracted summary puts the net/VAT/gross values BEFORE their labels.\n   // Require a complete totals block and arithmetic, never a lone adjacent value.\n   const totals=[...text.matchAll(/(-?[\\d.,]+[,.]\\d{2})\\s*€\\s*\\n\\s*(-?[\\d.,]+[,.]\\d{2})\\s*€\\s*\\n\\s*(-?[\\d.,]+[,.]\\d{2})\\s*€\\s*\\n\\s*(?:Riepilogo[^\\n]*\\n\\s*)?Imponibile in EUR\\s*\\n\\s*IVA[^\\n]*\\n\\s*Totale in EUR/gi)];\n   if(!totals.length) throw new Error('CloudProvider gross totals block missing; refusing net fallback');\n   const values=totals.map(m=>m.slice(1,4).map(money));\n   if(values.some(([net,vat,gross])=>[net,vat,gross].some(v=>v===null)||Math.abs(net+vat-gross)>0.011)||values.some(v=>v[2]!==values[0][2])) throw new Error('CloudProvider net/VAT/gross totals inconsistent');\n   amount=values[0][2]; item.json.netAmount=values[0][0]; item.json.vatAmount=values[0][1];\n }\n tab='Cloud'; folder='/invoices/cloud';\n}\nif(!provider || !type || !invoice || !date || amount===null) throw new Error(`Cannot parse invoice: provider=${provider} type=${type} invoice=${invoice} date=${date} amount=${amount} file=${b.fileName||''} subject=${subject}`);\nconst registerFileName = `${ymd(date)} ${type} ${provider} ${invoice}.pdf`;\nconst isGoogleSummary=provider==='CloudProvider' && /Questo è un riepilogo della fattura elettronica/i.test(text);\nconst fileName=isGoogleSummary?registerFileName.replace(/\\.pdf$/,' riepilogo.pdf'):registerFileName;\nreturn {json:{provider,type,invoiceNumber:invoice,uniqueKey:`${provider}:${invoice}`, date,amount,account,service:item.json.service||'',netAmount:item.json.netAmount??null,vatAmount:item.json.vatAmount??null,tab,fileName,registerFileName,documentKind:isGoogleSummary?'summary':'invoice',targetPath:`${folder}/${fileName}`,sourceMessageId:source.json.id||source.json.messageId||'',sourceAttachmentKey:source.json.attachmentKey||'',subject}, binary:{data:{...b,fileName}}};\n  })();\n  if ($json.error) throw new Error(String($json.error.message || $json.error));\n  parsed.json.status = 'validated';\n  return parsed;\n} catch (error) {\n  const src = $('Normalize PDF binary').item;\n  if (!src?.json?.id && !src?.json?.messageId) throw error;\n  return {json:{sourceMessageId:String(src.json.id || src.json.messageId),\n    sourceAttachmentKey:src.json.attachmentKey, originalFileName:src.json.originalFileName,\n    fileName:src.json.originalFileName || src.binary?.data?.fileName || '',\n    subject:src.json.subject || '', status:'review', reason:String(error.message || error)},\n    binary:src.binary};\n}"
       },
-      "id": "713f9068-30a5-437d-8b15-3c5c72176eda",
+      "id": "f2c958fe-bef4-4851-95fd-017b09f456dc",
       "name": "Parse invoice and canonical name",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5344,
-        1744
+        2896,
+        656
       ]
     },
     {
@@ -798,13 +798,13 @@
         "operation": "pdf",
         "options": {}
       },
-      "id": "e6520c55-e220-49a3-9a20-49e96cfad97b",
+      "id": "920f148a-1bdd-42ff-8f8b-e7fc7f3b7071",
       "name": "Extract PDF text",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        5120,
-        1744
+        2672,
+        656
       ],
       "onError": "continueRegularOutput"
     },
@@ -812,13 +812,13 @@
       "parameters": {
         "jsCode": "const out=[];\nfor (let i=0;i<items.length;i++) {\n const it=items[i];\n for (const [key,b] of Object.entries(it.binary||{})) {\n  const name=String(b.fileName||b.filename||'');\n  const mime=String(b.mimeType||'').toLowerCase();\n  if (!(name.toLowerCase().endsWith('.pdf')||mime==='application/pdf')) continue;\n  const bytes=await this.helpers.getBinaryDataBuffer(i,key);\n  if(bytes.length>20*1024*1024)throw new Error('PDF exceeds 20 MiB: '+name);\n  out.push({json:{...it.json,attachmentKey:key,originalFileName:name},binary:{data:{...b,fileName:name||'invoice.pdf'}},pairedItem:{item:i}});\n }\n}\nreturn out;"
       },
-      "id": "61da53f6-cebc-481e-8dcd-dce1a49f0a48",
+      "id": "f63a2c0e-9a9c-41c9-9209-cc5fba9104ea",
       "name": "Normalize PDF binary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4576,
-        1648
+        2128,
+        560
       ]
     },
     {
@@ -846,13 +846,13 @@
         },
         "options": {}
       },
-      "id": "bf61c54a-2823-48cd-899d-00a0a7ed2a8d",
+      "id": "387409b6-d914-4b40-9772-b6305c848828",
       "name": "Keep messages with attachments",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        4272,
-        1648
+        1824,
+        560
       ]
     },
     {
@@ -868,13 +868,13 @@
           "downloadAttachments": true
         }
       },
-      "id": "b4e29ffb-8b20-495a-b75b-aa14fb60ebd5",
+      "id": "5d2c9922-8935-4e05-a722-fcee0c5b257b",
       "name": "Gmail - Get invoice messages",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3968,
-        1648
+        1520,
+        560
       ]
     },
     {
@@ -888,24 +888,24 @@
           ]
         }
       },
-      "id": "d541b39b-6bb0-4e56-a978-c4e04d5919dd",
+      "id": "cc5af8e8-9dd2-486e-b3cf-244ac48a4c7b",
       "name": "Check Gmail invoices every 15 minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1,
       "position": [
-        3632,
-        1760
+        1184,
+        672
       ]
     },
     {
       "parameters": {},
-      "id": "d9e752d8-5f5c-4db4-9cd7-829eda160c4d",
+      "id": "f78b168d-eafc-4f94-a5ad-4f980d210245",
       "name": "Start invoice archiving manually",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        3632,
-        1536
+        1184,
+        448
       ]
     },
     {
@@ -915,13 +915,13 @@
         "width": 1554,
         "color": 7
       },
-      "id": "07fae8dd-b961-4e49-b90f-a0992c855616",
+      "id": "ca5de05f-2eb4-4973-908a-e9661808572c",
       "name": "04 — SFTP archive",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5536,
-        2560
+        3088,
+        1472
       ]
     },
     {
@@ -931,13 +931,13 @@
         "width": 686,
         "color": 7
       },
-      "id": "1a3a75d2-f2cc-4d0b-bce8-5602eea1ca14",
+      "id": "35c77ea6-c305-4df7-9a2b-df5f4fcd123e",
       "name": "03 — Extraction",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4832,
-        1328
+        2384,
+        240
       ]
     },
     {
@@ -947,13 +947,13 @@
         "width": 904,
         "color": 7
       },
-      "id": "cc88e7bd-a372-4169-bf03-029c32594d91",
+      "id": "57eedca9-2d97-4940-af55-4ad25066924a",
       "name": "02 — Email intake",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3904,
-        1328
+        1456,
+        240
       ]
     },
     {
@@ -963,42 +963,42 @@
         "width": 362,
         "color": 7
       },
-      "id": "f445018b-3abf-46f7-8bd4-0eacb076d8ed",
+      "id": "1bfa9535-6116-4a5a-9a84-05cb2251f06b",
       "name": "01 — Start",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3520,
-        1328
+        1072,
+        240
       ]
     },
     {
       "parameters": {
-        "content": "# Gmail invoice archive and review queue\n\n### How it works\nCollect invoice PDFs from Gmail manually or every 15 minutes. Split eligible attachments, extract embedded text and apply four fictional provider profiles: utilities, internet, cloud and hosting. Valid documents receive canonical filenames. Google Sheets register fields and the SFTP filename and byte size distinguish new, missing, duplicate and conflicting files. Upload missing PDFs and update the register; rejected documents enter Review Queue. Move a message to Gmail Trash only when every eligible PDF is archived or verified duplicate. A review attachment retains the source message.\n\n### Setup\n1. Connect Gmail OAuth2 with read and Trash permissions, SFTP credentials in every archive/check node, and Google Sheets service-account credentials in all six Sheets nodes.\n2. Set your spreadsheet ID and share it with the service account. Create **Utilities**, **Internet**, **Cloud**, **Hosting** and **Review Queue** worksheets with the exact write-node headers and matching columns.\n3. Create writable SFTP folders under `/invoices` or edit the parser paths. Adapt fictional provider detection, field patterns and naming to your own text-based invoices.\n4. Narrow the Gmail query, review the schedule and keep the workflow inactive during setup. Avoid overlapping executions.\n5. Test a new invoice, duplicate, missing archived file, invalid PDF and a message with mixed outcomes. Check SFTP, Sheets and Gmail Trash before activation.\n\n### Customization\nUpdate profiles, paths and worksheet mappings together. OCR is not included; files above 20 MiB stop normalization. Register checks are not content hashing, and SFTP/Sheets writes are not transactional.",
-        "height": 544,
-        "width": 1040,
+        "content": "# Automated Invoice Archiving with Gmail, SFTP and Google Sheets\n\n## Quick overview\n- Archive Gmail invoice PDFs to SFTP and maintain a Google Sheets register.\n\n## How it works\n- Run manually or every 15 minutes. Extract PDF text and apply four fictional provider profiles.\n- Build canonical filenames and paths. Compare register fields and SFTP filename/size to identify duplicates, missing files and conflicts.\n- Upload missing PDFs and update the provider register. Send unsupported, unreadable or conflicting invoices to Review Queue.\n- Trash a Gmail message only after every eligible attachment is archived or verified duplicate; review items retain the source email.\n\n## Setup\n1. Connect Gmail OAuth2 with read/Trash permissions, SFTP credentials in every archive/check node, and Google Sheets service-account credentials in all six Sheets nodes.\n2. Replace the spreadsheet ID, share it with the service account, and create Utilities, Internet, Cloud, Hosting and Review Queue worksheets using the write-node headers and matching columns.\n3. Create writable folders under `/invoices` or edit the parser paths. Adapt provider detection, extraction rules and naming in **Parse invoice and canonical name**.\n4. Narrow the Gmail query, review the schedule, and test new, duplicate, missing, invalid and mixed-outcome invoices before activation.\n\n## Customization\n- Adjust provider profiles, search filters, paths, worksheet mappings and schedule together. Disable Gmail Trash if processed messages should remain.\n\n## Requirements\n- Gmail, writable SFTP storage, Google Sheets and text-based PDFs up to 20 MiB. No AI service is required; scans need separate OCR.\n\n## Additional info\n- Files above 20 MiB stop normalization. Duplicate checks do not hash content. SFTP/Sheets writes are not transactional; avoid overlapping runs and verify results before activation.\n",
+        "height": 1104,
+        "width": 720,
         "color": 1
       },
-      "id": "37f30f81-c4cf-48b7-bf78-d30eebdd3594",
+      "id": "8e8e6315-0800-4998-ac6a-c0b904c811db",
       "name": "00 — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2448,
-        1088
+        320,
+        240
       ]
     },
     {
       "parameters": {
         "options": {}
       },
-      "id": "11d28f83-f3d9-58db-b3df-8f33b6fe0468",
+      "id": "5e529e8f-1c39-41ed-a1d7-ecd63e706e67",
       "name": "Process PDF attachments one by one",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        4896,
-        1648
+        2448,
+        560
       ]
     },
     {
@@ -1059,13 +1059,13 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "513acd6a-d251-5769-b1f4-64c06a4c8f49",
+      "id": "18ba4e3a-323e-448e-ba40-1fef53e7aeb2",
       "name": "Invoice validation result",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        5648,
-        1728
+        3200,
+        640
       ]
     },
     {
@@ -1073,13 +1073,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$input.item;\nconst j=src.json;\nconst columns={UtilityProvider:'uniqueKey',InternetProvider:'invoiceNumber',CloudProvider:'Numero Fattura',HostingProvider:'Numero Fattura'};\nif(!columns[j.provider] || !j.tab || !j.sourceMessageId || !j.sourceAttachmentKey || !src.binary?.data)\n  throw new Error('Missing validated invoice identity or PDF');\nconst bytes=await this.helpers.getBinaryDataBuffer(0,'data');\nreturn {json:{...j,lookupColumn:columns[j.provider],lookupValue:j.provider==='UtilityProvider'?j.uniqueKey:j.invoiceNumber,\n  pdfBytes:bytes.length,targetFolder:j.targetPath.slice(0,j.targetPath.lastIndexOf('/'))},binary:src.binary};"
       },
-      "id": "a4b6566e-15ee-5f90-a406-9bfcdb750404",
+      "id": "f83b71ef-571b-4150-addd-dd0666473ce8",
       "name": "Prepare duplicate lookup",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5920,
-        1712
+        3472,
+        624
       ]
     },
     {
@@ -1113,27 +1113,27 @@
           "returnFirstMatch": false
         }
       },
-      "id": "b406fdb8-ae51-53ff-9294-a5e9f098e1f9",
+      "id": "a44b179d-f0d8-4eeb-a972-2e65cd4cd9d6",
       "name": "Sheets - Find registered invoice",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "alwaysOutputData": true,
       "position": [
-        6192,
-        1712
+        3744,
+        624
       ]
     },
     {
       "parameters": {
         "jsCode": "const src=$('Prepare duplicate lookup').item;\nconst j=src.json;\nconst rows=$input.all().map(i=>i.json).filter(r=>Object.keys(r).length);\nconst normalizeDate=value=>{\n if(typeof value==='number')return new Date(Date.UTC(1899,11,30)+Math.round(value)*86400000).toISOString().slice(0,10);\n const s=String(value??'').trim();\n if(/^\\d{4}-\\d{2}-\\d{2}/.test(s))return s.slice(0,10);\n const m=/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/.exec(s);\n return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:s;\n};\nlet decision=rows.length?'registered':'upload',reason='';\nif(rows.length>1) {decision='review';reason='Multiple invoice register rows match the invoice identity';}\nif(rows.length===1) {\n const r=rows[0],number=String(r.invoiceNumber ?? r['Numero Fattura'] ?? '');\n const raw=r.amount ?? r.IMPORTO ?? r.Importo;\n const amount=typeof raw==='number'?raw:Number(String(raw??'').replace(/\\s|€/g,'').replace(',','.'));\n const rowDate=normalizeDate(r.date ?? r['Data Fattura'] ?? r.Data ?? '');\n if(number!==j.invoiceNumber || raw===null || raw===undefined || raw==='' || !Number.isFinite(amount) || Math.abs(amount-j.amount)>0.011 || rowDate!==j.date) {\n   decision='review';reason='Registered invoice metadata differs from this PDF (number, date or amount)';\n }\n}\nreturn [{json:{...j,decision,reason},binary:src.binary}];"
       },
-      "id": "dc30d282-507b-5e48-8773-9b2bd798a8fc",
+      "id": "e0e71d96-c50d-40cf-a703-e54f093ac5e1",
       "name": "Assess registered invoice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6464,
-        1712
+        4016,
+        624
       ]
     },
     {
@@ -1218,13 +1218,13 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "658c782a-f49b-5cd3-a71e-e5e5ae3dc005",
+      "id": "985b7a6c-a3b6-4c3d-b645-3cc5edfb5327",
       "name": "Registered invoice decision",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        6736,
-        1712
+        4288,
+        624
       ]
     },
     {
@@ -1234,27 +1234,27 @@
         "path": "={{ $json.targetFolder }}",
         "options": {}
       },
-      "id": "28723d0d-f3bc-510d-a0d1-f0fd4172838b",
+      "id": "2d8f2a21-a13b-4b4c-85f0-2c8c2099b16f",
       "name": "SFTP - Check registered PDF",
       "type": "n8n-nodes-base.ftp",
       "typeVersion": 1,
       "alwaysOutputData": true,
       "position": [
-        7008,
-        1728
+        4560,
+        640
       ]
     },
     {
       "parameters": {
         "jsCode": "const src=$('Assess registered invoice').item;\nconst j=src.json;\nconst matches=$input.all().map(i=>i.json).filter(f=>f.name===j.fileName && f.type!=='d');\nlet decision='upload',reason='';\nif(matches.length>1) {decision='review';reason='Multiple SFTP entries match the canonical PDF filename';}\nelse if(matches.length===1) {\n if(Number(matches[0].size)===j.pdfBytes && j.pdfBytes>0) decision='duplicate';\n else {decision='review';reason='Registered SFTP PDF size differs from the email attachment';}\n}\nreturn [{json:{...j,decision,reason},binary:src.binary}];"
       },
-      "id": "7e7ad766-8df8-5695-8332-25e78ae137b8",
+      "id": "52cba8e4-2de1-4deb-a47c-46d4742a44b1",
       "name": "Assess archived PDF",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7280,
-        1728
+        4832,
+        640
       ]
     },
     {
@@ -1339,13 +1339,13 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "ed9af90b-940a-5cf0-99e6-3d40ad1b9ff2",
+      "id": "e65e4400-eb1b-44ca-a513-bdf7460073d6",
       "name": "Archived PDF decision",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        7552,
-        1696
+        5104,
+        608
       ]
     },
     {
@@ -1353,13 +1353,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const j=$json;\nif(j.decision!=='duplicate')throw new Error('Duplicate completion requires a verified register and SFTP file');\nreturn {json:{status:'duplicate',sourceMessageId:j.sourceMessageId,sourceAttachmentKey:j.sourceAttachmentKey,\n invoiceNumber:j.invoiceNumber,fileName:j.fileName}};"
       },
-      "id": "223e8912-f790-5d23-8b19-afbfad41682d",
+      "id": "7d788fd2-76e2-46de-9ffe-0ad107e77c4a",
       "name": "Duplicate - safely completed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7824,
-        1712
+        5376,
+        624
       ]
     },
     {
@@ -1367,13 +1367,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const j=$json;\nif(!j.sourceMessageId || !j.sourceAttachmentKey)throw new Error('Missing review document identity; email retained');\nreturn {json:{uniqueKey:[j.sourceMessageId,j.sourceAttachmentKey].map(encodeURIComponent).join(':'),\n invoiceNumber:j.invoiceNumber||'',vendor:j.provider||'',invoiceDate:j.date||'',amount:j.amount??'',\n currency:j.currency||'EUR',category:j.type||'',fileName:j.originalFileName||j.fileName||'',\n targetPath:j.targetPath||'',status:'review',sourceMessageId:j.sourceMessageId,\n sourceAttachmentKey:j.sourceAttachmentKey,processedAt:new Date().toISOString(),reason:j.reason||'Invoice requires review'}};"
       },
-      "id": "1e336bdb-7e03-524b-af15-7202b57ef27a",
+      "id": "868bb922-25c0-47ef-9916-65d75eaacc2f",
       "name": "Prepare review row",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6176,
-        2032
+        3728,
+        944
       ]
     },
     {
@@ -1546,13 +1546,13 @@
           "cellFormat": "RAW"
         }
       },
-      "id": "7433750e-cd25-5ebd-b934-c47a916d0cef",
+      "id": "10791908-d409-44a2-a240-7e92c31bde2e",
       "name": "Sheets - Review Queue",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        6448,
-        2032
+        4000,
+        944
       ]
     },
     {
@@ -1560,26 +1560,26 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const src=$('Prepare review row').item.json;\nif(String($json.uniqueKey||'')!==src.uniqueKey)throw new Error('Review Queue write confirmation mismatch');\nreturn {json:{status:'review',sourceMessageId:src.sourceMessageId,sourceAttachmentKey:src.sourceAttachmentKey,\n invoiceNumber:src.invoiceNumber,fileName:src.fileName}};"
       },
-      "id": "863bf556-02e5-51d7-996e-d1340e80c502",
+      "id": "ece8dbb6-0cc1-4c01-afe3-907c338a0c3d",
       "name": "Review - retain source email",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6720,
-        2032
+        4272,
+        944
       ]
     },
     {
       "parameters": {
         "jsCode": "const outcomes=$input.all();\nconst expected=$('Normalize PDF binary').all();\nconst groups=new Map();\nfor(let i=0;i<outcomes.length;i++) {\n const j=outcomes[i].json;\n if(!j.sourceMessageId || !j.sourceAttachmentKey || !['archived','duplicate','review'].includes(j.status))\n   throw new Error('Unexpected attachment completion; email retained');\n if(!groups.has(j.sourceMessageId))groups.set(j.sourceMessageId,{keys:new Map(),invoices:[],files:[],index:i});\n const g=groups.get(j.sourceMessageId);\n if(g.keys.has(j.sourceAttachmentKey))throw new Error('Duplicate attachment completion; email retained');\n g.keys.set(j.sourceAttachmentKey,j.status);g.invoices.push(j.invoiceNumber);g.files.push(j.fileName);\n}\nconst completed=[];\nfor(const [id,g] of groups) {\n const keys=expected.filter(i=>String(i.json.id||i.json.messageId||'')===id).map(i=>i.json.attachmentKey);\n if(!keys.length || keys.length!==g.keys.size || keys.some(k=>!g.keys.has(k)))\n   throw new Error('Not all invoice PDFs have completed; email retained');\n if([...g.keys.values()].includes('review'))continue;\n completed.push({json:{sourceMessageId:id,invoiceNumbers:g.invoices,files:g.files,\n   archivedAttachments:g.keys.size,duplicateAttachments:[...g.keys.values()].filter(s=>s==='duplicate').length},\n   pairedItem:{item:g.index}});\n}\nreturn completed;"
       },
-      "id": "30d90e78-3ffa-517a-8e1b-66fec3a813fa",
+      "id": "04e9dfd9-99c8-451e-88dd-f622bc92d9c6",
       "name": "Confirm completed invoice messages",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5648,
-        1488
+        3200,
+        400
       ]
     },
     {
@@ -1589,17 +1589,16 @@
         "width": 2528,
         "color": 7
       },
-      "id": "11e66f60-32eb-5bbb-bd25-416266e64205",
+      "id": "fdd7bb2a-f93c-4865-90e6-513ce0c866e4",
       "name": "05 — Duplicates and review",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5536,
-        1328
+        3088,
+        240
       ]
     }
   ],
-  "pinData": {},
   "connections": {
     "Prepare cloud register": {
       "main": [
@@ -2147,11 +2146,10 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "callerPolicy": "workflowsFromSameOwner"
+    "binaryMode": "separate"
   },
+  "active": false,
   "nodeGroups": []
 }

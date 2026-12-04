@@ -1,5 +1,5 @@
 {
-  "name": "Newsletter Campaigns",
+  "name": "Run newsletter campaigns with Notion, SMTP and human approval",
   "nodes": [
     {
       "parameters": {
@@ -15,10 +15,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        80,
-        992
+        944,
+        192
       ],
-      "id": "4afb2892-425e-4656-8223-4735b27242ac",
+      "id": "5f52908e-817c-4769-9415-c1f91529e716",
       "name": "Hourly marketing schedule"
     },
     {
@@ -26,10 +26,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        96,
-        1232
+        960,
+        432
       ],
-      "id": "486bc3f0-c7ab-4ffa-8e36-8ca04db34095",
+      "id": "0cf3f833-585a-4f73-9efb-0735ec2ea0c3",
       "name": "Run marketing manually",
       "notesInFlow": false,
       "notes": "Run manually using the current Notion mode. TEST sends one configured controlled recipient; PREVIEW never sends."
@@ -50,10 +50,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        304,
-        1104
+        1168,
+        304
       ],
-      "id": "db849ea0-3aaf-4941-8770-917ace2a8e3e",
+      "id": "905c59a5-732b-4a21-8db7-6ec8bfa88855",
       "name": "Read scheduler settings",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -78,10 +78,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        960,
-        1104
+        1824,
+        304
       ],
-      "id": "a6eac55a-872e-4fbc-a41e-4f9bdb3dcb5b",
+      "id": "255ff86a-0a54-483f-b9ce-8ba4e2da1f37",
       "name": "Load scheduler contacts",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -106,10 +106,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1264,
-        1104
+        2128,
+        304
       ],
-      "id": "542d961f-6dd0-4d2b-9325-577938b24bb2",
+      "id": "d19274c8-4401-405d-a842-f370bc59fbe7",
       "name": "Load scheduler rules",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -134,10 +134,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1568,
-        1104
+        2432,
+        304
       ],
-      "id": "95ad670a-dc46-4576-ba74-79831c442b33",
+      "id": "144db38b-ec70-45c1-8fd5-e2f421add693",
       "name": "Load scheduler templates",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -162,10 +162,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1872,
-        1104
+        2736,
+        304
       ],
-      "id": "6276ffa3-5e09-483e-8624-4eb3dcc4edc0",
+      "id": "f9e23d7b-e9fb-4d6d-8819-20b37a2d45e3",
       "name": "Load scheduler campaigns",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -191,10 +191,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        2176,
-        1104
+        3040,
+        304
       ],
-      "id": "000a0838-83c3-416e-a8f8-190b3d77b4b8",
+      "id": "f7e70f99-e2e1-4c9e-aa03-2679ab386bbc",
       "name": "Load scheduler deliveries",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -210,10 +210,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2480,
-        1104
+        3344,
+        304
       ],
-      "id": "d9ffc014-da15-4164-88cc-7086ab725325",
+      "id": "783ae871-1ade-43ef-95ba-1174d48ca808",
       "name": "Build delivery candidates",
       "notesInFlow": false,
       "notes": "TEST and PREVIEW select only the configured test campaign. LIVE applies consent, audience, timing, frequency, caps, and deduplication."
@@ -225,10 +225,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2800,
-        1648
+        3968,
+        -16
       ],
-      "id": "f785cb8f-d9b8-41cc-b54e-527d832ffbc7",
+      "id": "3112da70-f649-4e22-b582-ff05b2d5ca24",
       "name": "Complete campaign",
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -240,10 +240,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2784,
-        2028
+        4000,
+        624
       ],
-      "id": "e677361a-d9f3-4ec5-8052-226418491f87",
+      "id": "dfdaa41c-0672-4126-ba8b-3f4447d176ed",
       "name": "Explain preview or blocked send"
     },
     {
@@ -253,10 +253,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3696,
-        1104
+        4560,
+        304
       ],
-      "id": "a4aa175e-16b5-421a-955e-8c6beef47202",
+      "id": "7b7ee6b2-4341-4178-b63b-ff71b1c1da80",
       "name": "Prepare delivery claim",
       "notesInFlow": false,
       "notes": "Build the Your Newsletter email and personal unsubscribe link. Persist a claim before sending; reconcile ambiguous outcomes before replaying."
@@ -268,10 +268,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4000,
-        1104
+        4864,
+        304
       ],
-      "id": "9e3d1970-2a7d-404a-921d-84c3586e37f0",
+      "id": "42da4285-6c9b-4a4e-8123-cef5df4c9c37",
       "name": "Claim delivery",
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -283,10 +283,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5216,
-        1104
+        6080,
+        304
       ],
-      "id": "b1b0c35f-7c25-42f4-9674-979a2e589f41",
+      "id": "5fd98f7c-56e4-4b85-bf99-1871fa9e0d16",
       "name": "Ready to send",
       "notesInFlow": false,
       "notes": "Final scope guard: valid mode, provider consent, unsubscribe token, and exactly one configured recipient for a manual TEST."
@@ -298,10 +298,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5824,
-        1104
+        6688,
+        304
       ],
-      "id": "60408841-8ef4-47f1-95d5-a89887bf438e",
+      "id": "4418551e-8bd0-42d0-bb02-abd700187957",
       "name": "Prepare delivery result"
     },
     {
@@ -311,10 +311,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6128,
-        1104
+        6992,
+        304
       ],
-      "id": "8f3d14f8-01ac-4f41-a155-7dadc6bcab1f",
+      "id": "7020101c-18a7-470a-9a4b-faf6bc39c476",
       "name": "Record delivery",
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
     },
@@ -346,10 +346,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7120,
-        1104
+        7984,
+        304
       ],
-      "id": "c4ebf0df-c655-45f8-9dcc-995960a01721",
+      "id": "5005cf30-1325-45db-b13e-c0f1696f9804",
       "name": "Was sent?"
     },
     {
@@ -359,10 +359,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7424,
-        1088
+        8288,
+        288
       ],
-      "id": "9133f902-ad25-4a38-930c-44efac700d6b",
+      "id": "d006c20c-972d-45d5-a60e-fff8c07517d8",
       "name": "Prepare contact after send",
       "notesInFlow": false,
       "notes": "TEST deliveries do not update customer marketing frequency. Only successful LIVE deliveries update last_marketing_at."
@@ -374,10 +374,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7728,
-        1088
+        8592,
+        288
       ],
-      "id": "06dcff93-e7f8-4783-9220-7a67d615a7d9",
+      "id": "55a8d104-7329-48fb-a0de-f3d85054d0da",
       "name": "Store last marketing time",
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
     },
@@ -396,10 +396,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        112,
-        1776
+        1008,
+        1760
       ],
-      "id": "56f50f85-ebf1-4bf2-9cbb-38c3d058d100",
+      "id": "9bd72ed6-01d6-4286-9295-0dbbd04f54d8",
       "name": "Optional AI draft schedule",
       "notesInFlow": false,
       "notes": "Optional scheduled drafting reads campaign ideas only. Manual campaign creation does not require AI."
@@ -420,10 +420,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        384,
-        1776
+        1280,
+        1760
       ],
-      "id": "d422d95d-f0b5-4747-b685-b31ea388d7d3",
+      "id": "8830458f-60ee-4e38-86be-78d6ba7b44dc",
       "name": "Load AI campaign ideas",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -439,10 +439,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        992,
-        1776
+        1888,
+        1760
       ],
-      "id": "b0928100-5355-4957-a9f2-cea3a40ad900",
+      "id": "fb74708e-1a6f-4306-b400-610d963b3a86",
       "name": "Select one campaign idea"
     },
     {
@@ -462,10 +462,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        1216,
-        1776
+        2112,
+        1760
       ],
-      "id": "31f7a4fa-b621-4bd4-bf2a-8c780e9af8a4",
+      "id": "58a1d6ed-ba98-44a2-9e34-39246cba8d20",
       "name": "AI campaign draft",
       "retryOnFail": true,
       "maxTries": 2,
@@ -479,10 +479,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1376,
-        2080
+        2272,
+        2064
       ],
-      "id": "08fccb70-7cc4-425d-b08b-929691a75b58",
+      "id": "32124201-f47e-446f-8448-597fbb58aaed",
       "name": "Campaign draft schema"
     },
     {
@@ -504,10 +504,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        1184,
-        2080
+        2080,
+        2064
       ],
-      "id": "5e8d1974-db96-47e0-95b3-01bea0b460b6",
+      "id": "0274db42-345f-4862-b938-f3c8e643e157",
       "name": "OpenAI campaign model"
     },
     {
@@ -517,10 +517,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1696,
-        1856
+        2560,
+        1760
       ],
-      "id": "61614843-f37b-4564-b9d4-fb0b3b4e958d",
+      "id": "595d93a5-1a5e-473c-bdac-270576a6a582",
       "name": "Validate campaign draft"
     },
     {
@@ -530,10 +530,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1952,
-        1856
+        2816,
+        1760
       ],
-      "id": "e6ffb212-37a5-4263-9c5b-b1698c696e62",
+      "id": "b8afdce3-61a7-4129-a4ef-725d1ab7fff4",
       "name": "Store campaign for review",
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
     },
@@ -567,12 +567,12 @@
         }
       },
       "name": "Check canonical recipient",
-      "id": "1559dc80-a19b-4dc2-89c1-b36f9bfab516",
+      "id": "36722489-8918-44c7-9556-7dace26a7ecb",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3088,
-        1104
+        3952,
+        304
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -588,24 +588,23 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.5,
       "position": [
-        80,
-        464
+        992,
+        1216
       ],
-      "id": "1a92e9ed-de07-4cf6-8d01-182d0bb2999f",
-      "name": "Private marketing chat",
-      "webhookId": "57f92386-5f1d-51ce-bcc5-24a21349d2da"
+      "id": "ff8618ea-ab8d-4ef4-b9cd-2b0fdb511913",
+      "name": "Private marketing chat"
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst raw=$json.chatInput;\nconst session=String($json.sessionId||'');\nconst help=\"Scrivimi «Crea una bozza su biografia e link principali». Salvo sempre una nuova campagna review, senza inviare.\\n\\nPer ricevere una prova: /test ID, oppure «inviala solo a me» per l’ultima bozza di questa chat.\\nPer gli iscritti: /invia ID, oppure «inviala agli iscritti». Mostrerò l’anteprima e chiederò Approva/Rifiuta. Serve anche Modalità invio → Modalità=LIVE.\\nNon interpreto un generico «invia» come invio a tutti.\";\nconst reply=text=>[{json:{action:'help',text}}];\nif($execution.mode!=='test')return reply('Chat riservata all’editor autenticato n8n: apri Open chat nel workflow. Nessuna operazione eseguita.');\nif(typeof raw!=='string'||!raw.trim()||raw.length>4000||!/^[a-zA-Z0-9_-]{8,128}$/.test(session))return reply('Richiesta o sessione non valida. '+help);\nconst text=raw.trim(), lower=text.toLowerCase();\nconst command=/^\\/(test|invia)(?:\\s+([a-zA-Z0-9_-]{1,128}))?$/i.exec(text);\nif(command)return [{json:{action:command[1].toLowerCase()==='test'?'test':'send',campaign_id:command[2]||'',chat_session_id:session}}];\nif(text.startsWith('/')&&!/^\\/bozza\\s+/i.test(text))return reply(help);\nif(/^(?:\\/bozza\\s|crea\\b|scrivi\\b|prepara\\b|genera\\b|fammi\\b|bozza\\b)/i.test(text))return [{json:{action:'draft',campaign_id:'chat-'+$execution.id,status:'idea',idea:text.replace(/^\\/bozza\\s+/i,''),locale:/\\b(?:inglese|english)\\b/i.test(text)?'en':'it',segment:'all',chat_session_id:session}}];\nif(/\\b(?:non|not|don.?t)\\b/i.test(text))return reply('Nessun invio eseguito. '+help);\nconst sending=/\\b(?:invia(?:la|re)?|manda(?:la)?|spedisci|send)\\b/i.test(text);\nconst onlyMe=/\\b(?:solo\\s+(?:a\\s+)?me|soltanto\\s+(?:a\\s+)?me|a\\s+me\\s+stesso|only\\s+(?:to\\s+)?me)\\b/i.test(text);\nconst subscribers=/\\b(?:subscriber[s]?|iscritt[io]|a\\s+tutti|all\\s+subscribers)\\b/i.test(text);\nif(sending&&onlyMe!==subscribers){const id=/(?:campagna|campaign)\\s+([a-zA-Z0-9_-]{1,128})/i.exec(text)?.[1]||'';return [{json:{action:onlyMe?'test':'send',campaign_id:id,chat_session_id:session}}];}\nreturn reply(sending?'Richiesta di invio ambigua: specifica solo a me oppure agli iscritti. Nessuna email inviata.':help);"
       },
-      "id": "f59ed734-9b18-413a-84f0-24f0035a29f7",
+      "id": "ed35395f-ee4a-4442-b6f3-5c5d94458d77",
       "name": "Validate chat command",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        384,
-        464
+        1296,
+        1216
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -626,10 +625,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        992,
-        256
+        1888,
+        1008
       ],
-      "id": "ddbfa6c4-0bb3-48c0-b234-7a662706326e",
+      "id": "a7f42f29-4fd1-448c-b485-b9e488ae47cc",
       "name": "Read chat settings",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -655,10 +654,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1296,
-        256
+        2192,
+        1008
       ],
-      "id": "0f9f351b-bdc6-47fb-8abb-a4514632dd4c",
+      "id": "67d0140c-a2a6-4f55-b935-5ef352ac876f",
       "name": "Read chat campaigns",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -684,10 +683,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1600,
-        256
+        2496,
+        1008
       ],
-      "id": "8fa1af26-af1b-4fbb-ad18-1ab619c799fa",
+      "id": "f767a853-d615-4232-8883-82ca4e49fc81",
       "name": "Read chat contacts",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -701,13 +700,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');for(const locale of ['it','fr','es','pt','de'])for(const [key,label] of [['subject','Oggetto'],['body_text','Testo email'],['cta_label','Testo pulsante']])row[key+'_'+locale]=value(label+' '+locale.toUpperCase(),'rich_text');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\nconst request=$('Validate chat command').first().json;\nconst all=marketingItems($('Read chat campaigns').all(),\"Campaigns\").map(i=>i.json).filter(c=>c.campaign_id);\nconst fail=text=>[{json:{...request,action:'help',text}}];\nlet matches=request.campaign_id?all.filter(c=>c.campaign_id===request.campaign_id):all.filter(c=>c.chat_session_id===request.chat_session_id).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,1);\nif(matches.length!==1)return fail('Non trovo una campagna univoca. Usa /test ID o /invia ID, oppure crea una bozza in questa chat.');\nconst campaign=matches[0];\nif(['sent','cancelled','canceled'].includes(String(campaign.status||'').toLowerCase()))return fail('La campagna è già inviata o annullata. Crea una nuova campagna per un nuovo invio.');\nconst settings=Object.fromEntries(marketingItems($('Read chat settings').all(),\"Settings\").map(i=>[String(i.json.key||'').trim(),i.json.value]));\nif(String(settings.send_mode||'PAUSED').trim().toUpperCase()==='PAUSED')return fail('Invii in pausa: Modalità invio → Modalità=PAUSED. Non modifico questa impostazione dalla chat.');\nreturn [{json:{...request,campaign_id:campaign.campaign_id,campaign,settings}}];"
       },
-      "id": "34db4f0b-2ff0-446e-9580-38698fcfa15f",
+      "id": "23aa7931-d3e6-4c2a-b46d-41282ef0d29e",
       "name": "Select chat campaign",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1904,
-        256
+        2800,
+        1008
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -716,13 +715,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\nconst contentFields=[\"campaign_id\",\"status\",\"subject\",\"body_text\",\"body_html\",\"cta_label\",\"cta_url\",\"segment\",\"locale\",\"template_key\",\"priority\",\"min_gap_days\",\"max_recipients\",\"max_per_run\",\"recipient_ids\",\"chat_session_id\",\"subject_it\",\"body_text_it\",\"cta_label_it\",\"subject_fr\",\"body_text_fr\",\"cta_label_fr\",\"subject_es\",\"body_text_es\",\"cta_label_es\",\"subject_pt\",\"body_text_pt\",\"cta_label_pt\",\"subject_de\",\"body_text_de\",\"cta_label_de\"]; const canonical=c=>JSON.stringify(contentFields.map(k=>String(c[k]??'')));\nconst context=$input.first().json,c=context.campaign;\nconst truth=v=>v===true||String(v).toLowerCase()==='true';\nconst fail=text=>[{json:{...context,can_approve:false,text}}];\nif(!c.subject||!(c.body_text||c.body_html))return fail('Per la chat compila subject e body_text oppure body_html. Nessun invio eseguito.');\nconst segment=String(c.segment||'all').trim(),locale='';\nif(!['all','free','starter','pro','agency','page_empty'].includes(segment)&&!/^inactive_\\d+d$/.test(segment))return fail('Segmento non riconosciuto. Nessun invio eseguito.');\nlet bounded=null;\nif(c.recipient_ids){try{bounded=JSON.parse(c.recipient_ids);}catch{return fail('Elenco destinatari della campagna non valido.');}if(!Array.isArray(bounded)||bounded.some(id=>typeof id!=='string'))return fail('Elenco destinatari non valido.');}\nconst seen=new Set();\nconst contacts=marketingItems($('Read chat contacts').all(),\"Contacts\").map(i=>i.json).filter(contact=>{\n if(!truth(contact.consent)||truth(contact.suppressed)||contact.deleted_at||!contact.contact_id||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact.email||''))return false;\n if(locale&&String(contact.locale||'en').split('-')[0]!==locale)return false;\n if(bounded&&!bounded.includes(contact.contact_id))return false;\n if(['free','starter','pro','agency'].includes(segment)&&contact.plan!==segment)return false;\n if(segment==='page_empty'&&!truth(contact.page_empty))return false;\n if(segment.startsWith('inactive_')&&!(Date.now()-Date.parse(contact.last_active_at||contact.created_at)>=Number(segment.match(/\\d+/)[0])*86400000))return false;\n const email=String(contact.email).toLowerCase();if(seen.has(email))return false;seen.add(email);return true;\n}).sort((a,b)=>String(a.contact_id).localeCompare(String(b.contact_id)));\nif(!contacts.length)return fail('Nessun iscritto con consenso corrisponde al segmento '+segment+' e alla lingua '+(locale||'subscriber language; English fallback')+'. Puoi comunque fare /test '+c.campaign_id+' solo a te.');\nconst max=c.max_recipients===''||c.max_recipients==null?contacts.length:Number(c.max_recipients);\nif(!Number.isFinite(max)||max<1)return fail('Nessun destinatario o limite max_recipients non valido.');\nconst ids=contacts.slice(0,Math.min(max,500)).map(c=>c.contact_id);\nif(contacts.length>500&&max>500)return fail('La chat supporta fino a 500 destinatari per approvazione. Usa il percorso di pianificazione per una lista più grande.');\nif(!ids.length)return fail('Nessun iscritto con consenso corrisponde alla campagna.');\nconst mode=String(context.settings.send_mode||'PAUSED').toUpperCase();\nconst body=String(c.body_text||c.body_html).replace(/<li>/gi,'- ').replace(/<\\/li>/gi,'\\n').replace(/<br\\s*\\/?>/gi,'\\n').replace(/<\\/p>/gi,'\\n\\n').replace(/<[^>]*>/g,'').slice(0,6500);\nconst translations=['it','fr','es','pt','de'].map(locale=>{\n const subject=c['subject_'+locale],body=c['body_text_'+locale];\n return '\\n\\n'+locale.toUpperCase()+': '+(subject&&body?'OGGETTO: '+subject+'\\n'+String(body).slice(0,1500)+(body.length>1500?'\\n[Read the complete translation in Notion]':'')+'\\nCTA: '+(c['cta_label_'+locale]||'(localized default)'):'English fallback: subject or body missing.');\n}).join('');\nconst preview='CAMPAGNA '+c.campaign_id+'\\nOGGETTO: '+c.subject+'\\n\\n'+body+translations+'\\n\\nPUBBLICO: fino a '+ids.length+' iscritti con consenso. Segmento: '+segment+'. Lingua: '+(locale||'subscriber language; English fallback')+'.\\nPulsante: '+(c.cta_label||'Read more')+' — '+(c.cta_url||NEWSLETTER_CONFIG.site_url)+'\\n\\nGli invii rispettano i limiti e la frequenza di Settings; i successivi lotti proseguono dallo scheduler dopo la pubblicazione. Nuovi iscritti non saranno aggiunti a questa approvazione.\\n\\n'+(mode==='LIVE'?'Approva autorizza questa campagna per questo pubblico.':'ATTENZIONE: Modalità invio → Modalità='+mode+'. Anche Approva resta bloccato finché non imposti LIVE manualmente.')+'\\nApprovazione valida 15 minuti. Rifiuta annulla senza inviare.';\nreturn [{json:{...context,can_approve:true,approved_recipient_ids:ids,content_signature:canonical(c),expires_at:Date.now()+15*60000,approval_message:preview}}];"
       },
-      "id": "277cf8e4-81e5-4c83-aa75-dba2b22a2a38",
+      "id": "6f325461-0ac3-42df-b8b9-77fcf0c15bee",
       "name": "Build audience approval preview",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2784,
-        288
+        3520,
+        1008
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -752,13 +751,13 @@
         },
         "options": {}
       },
-      "id": "b32a3b04-87a3-4e20-8947-57dc60885474",
+      "id": "71c1389f-0d2d-4957-9fe2-7d309cf7499a",
       "name": "Approval preview allowed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3056,
-        288
+        3728,
+        1008
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -788,12 +787,11 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3344,
-        272
+        4032,
+        992
       ],
-      "id": "f14590e3-8e49-44a2-a5b2-f46dee67d273",
+      "id": "1c3621b2-82cd-47d8-ad57-0b52df66c5b7",
       "name": "Confirm subscriber send",
-      "webhookId": "057d077d-80f4-5374-8039-68f1d63e61e1",
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
     },
@@ -813,10 +811,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        3616,
-        272
+        4304,
+        992
       ],
-      "id": "2149d611-2d0d-4bfb-8f1b-588bcdc29709",
+      "id": "d6f4a62e-3088-456f-9713-aa2e46b68418",
       "name": "Recheck send settings",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -830,13 +828,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\nconst preview=$('Build audience approval preview').first().json;\nconst response=$('Confirm subscriber send').first().json;\nconst approved=response.data?.approved===true||response.approved===true;\nconst settings=Object.fromEntries(marketingItems($input.all(),\"Settings\").map(i=>[String(i.json.key||'').trim(),i.json.value]));\nlet reason='';\nif(!approved)reason='Invio rifiutato o non approvato. Nessuna email inviata.';\nelse if(Date.now()>preview.expires_at)reason='Approvazione scaduta. Richiedi di nuovo /invia '+preview.campaign_id+'.';\nelse if(String(settings.send_mode||'PAUSED').trim().toUpperCase()!=='LIVE')reason='Invio agli iscritti BLOCCATO: Modalità invio → Modalità deve essere LIVE. La chat non modifica questa impostazione. Nessuna email inviata.';\nelse if(!preview.approved_recipient_ids?.length)reason='Pubblico approvato non valido. Nessuna email inviata.';\nreturn [{json:{...preview,confirmed:!reason,text:reason}}];"
       },
-      "id": "68228281-53f2-4d99-a1f7-6be60a8636ae",
+      "id": "2daff910-6818-45ce-b013-7a9b416580fe",
       "name": "Validate subscriber approval",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3904,
-        272
+        4592,
+        992
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -866,13 +864,13 @@
         },
         "options": {}
       },
-      "id": "5f16ddb0-d62a-4d97-9b77-10984da8ca61",
+      "id": "ecb4c1ce-3e74-48f3-a7f9-d79468a12ca8",
       "name": "Subscriber send approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4144,
-        272
+        4832,
+        992
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -893,10 +891,10 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        4400,
-        256
+        5088,
+        976
       ],
-      "id": "4ab13a03-88ce-46da-99af-d7e79777da3d",
+      "id": "40b98f84-819d-4424-a939-f752b39b9991",
       "name": "Recheck campaign content",
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -910,13 +908,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');for(const locale of ['it','fr','es','pt','de'])for(const [key,label] of [['subject','Oggetto'],['body_text','Testo email'],['cta_label','Testo pulsante']])row[key+'_'+locale]=value(label+' '+locale.toUpperCase(),'rich_text');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\nconst contentFields=[\"campaign_id\",\"status\",\"subject\",\"body_text\",\"body_html\",\"cta_label\",\"cta_url\",\"segment\",\"locale\",\"template_key\",\"priority\",\"min_gap_days\",\"max_recipients\",\"max_per_run\",\"recipient_ids\",\"chat_session_id\",\"subject_it\",\"body_text_it\",\"cta_label_it\",\"subject_fr\",\"body_text_fr\",\"cta_label_fr\",\"subject_es\",\"body_text_es\",\"cta_label_es\",\"subject_pt\",\"body_text_pt\",\"cta_label_pt\",\"subject_de\",\"body_text_de\",\"cta_label_de\"]; const canonical=c=>JSON.stringify(contentFields.map(k=>String(c[k]??'')));\nconst approval=$('Validate subscriber approval').first().json;\nif(approval.confirmed!==true||Date.now()>approval.expires_at)throw new Error('Approvazione mancante o scaduta.');\nconst matches=marketingItems($input.all()).map(i=>i.json).filter(c=>c.campaign_id===approval.campaign_id);\nif(matches.length!==1||canonical(matches[0])!==approval.content_signature)return [{json:{action:'help',text:'La campagna è cambiata dopo l’anteprima. Nessun invio: richiedi di nuovo /invia '+approval.campaign_id+'.'}}];\nconst now=new Date().toISOString();\nreturn [{json:{...matches[0],action:'publish',status:'approved',scheduled_at:now,approved_at:now,approved_by:'n8n internal chat',recipient_ids:JSON.stringify(approval.approved_recipient_ids),updated_at:now}}];"
       },
-      "id": "5e90ebd6-0b2f-4c02-b348-45a216b221ef",
+      "id": "7f79173e-ec2a-492b-8f44-361d3dfde587",
       "name": "Prepare approved campaign snapshot",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4720,
-        256
+        5408,
+        976
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -946,13 +944,13 @@
         },
         "options": {}
       },
-      "id": "4754ed34-1b6e-4384-8bc5-78a005a27116",
+      "id": "5390a035-7a8a-4808-a4de-7a71b798c836",
       "name": "Campaign content unchanged?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4992,
-        256
+        5680,
+        976
       ],
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -964,10 +962,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5328,
-        240
+        5952,
+        960
       ],
-      "id": "443429c9-5759-4061-854b-50096850c92a",
+      "id": "e5d0461c-004c-486e-93c5-75f36ae986fc",
       "name": "Prepare chat approval update",
       "notesInFlow": false,
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
@@ -976,25 +974,25 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\nconst rows=marketingItems($input.all(),\"Settings\");\nif(!$('Private marketing chat').isExecuted)return rows;\nconst context=$('Select chat campaign').first().json;\nconst settings=Object.fromEntries(rows.map(i=>[String(i.json.key||'').trim(),i.json.value]));\nconst mode=String(settings.send_mode||'PAUSED').trim().toUpperCase();\nlet override={send_mode:'PAUSED'};\nif(context.action==='test'&&mode!=='PAUSED')override={send_mode:'TEST',test_campaign_id:context.campaign_id};\nif(context.action==='send'&&mode==='LIVE'&&$('Validate subscriber approval').isExecuted&&$('Validate subscriber approval').first().json.confirmed===true&&$('Prepare chat approval update').isExecuted)override={send_mode:'LIVE',chat_campaign_id:context.campaign_id};\nconst map={...settings,...override};return Object.entries(map).map(([key,value])=>({json:{key,value}}));"
       },
-      "id": "ca2f365a-bfa5-4f6c-bc06-e1f79f5d0931",
+      "id": "a8da0445-d727-4076-8cdf-bddfced15871",
       "name": "Parse scheduler settings",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        624,
-        1104
+        1488,
+        304
       ]
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nconst marketingSchema={\"Campaigns\":{\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"scheduled_at\":[\"Data invio\",\"date\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_text\":[\"Testo email\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"segment\":[\"Segmento\",\"select\"],\"locale\":[\"Lingua\",\"select\"],\"priority\":[\"Priorità\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"],\"max_recipients\":[\"Massimo destinatari\",\"number\"],\"max_per_run\":[\"Invii per esecuzione\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"body_html\":[\"HTML personalizzato\",\"rich_text\"],\"idea\":[\"Idea per AI\",\"rich_text\"],\"approved_by\":[\"Approvata da\",\"rich_text\"],\"approved_at\":[\"Approvata il\",\"rich_text\"],\"sent_at\":[\"Inviata il\",\"rich_text\"],\"updated_at\":[\"Aggiornata il\",\"rich_text\"],\"recipient_ids\":[\"Pubblico confermato\",\"rich_text\"],\"chat_session_id\":[\"Sessione chat\",\"rich_text\"]},\"Contacts\":{\"contact_id\":[\"ID contatto\",\"title\"],\"email\":[\"Email\",\"email\"],\"locale\":[\"Lingua\",\"rich_text\"],\"consent\":[\"Consenso\",\"checkbox\"],\"consent_at\":[\"Consenso il\",\"rich_text\"],\"consent_source\":[\"Fonte consenso\",\"rich_text\"],\"consent_version\":[\"Versione consenso\",\"rich_text\"],\"created_at\":[\"Creato il\",\"rich_text\"],\"last_active_at\":[\"Ultima attività\",\"rich_text\"],\"page_empty\":[\"Pagina vuota\",\"checkbox\"],\"plan\":[\"Piano\",\"rich_text\"],\"last_marketing_at\":[\"Ultima email marketing\",\"rich_text\"],\"suppressed\":[\"Bloccato\",\"checkbox\"],\"suppression_reason\":[\"Motivo blocco\",\"rich_text\"],\"deleted_at\":[\"Eliminato il\",\"rich_text\"],\"resend_sync_status\":[\"Stato sync Resend\",\"rich_text\"],\"resend_sync_error\":[\"Errore sync Resend\",\"rich_text\"],\"resend_sync_at\":[\"Sync Resend il\",\"rich_text\"],\"updated_at\":[\"Aggiornato il\",\"rich_text\"]},\"Deliveries\":{\"delivery_key\":[\"Chiave invio\",\"title\"],\"contact_id\":[\"ID contatto\",\"rich_text\"],\"email\":[\"Email\",\"email\"],\"source_type\":[\"Origine\",\"rich_text\"],\"rule_id\":[\"ID regola\",\"rich_text\"],\"campaign_id\":[\"ID campagna\",\"rich_text\"],\"status\":[\"Stato\",\"select\"],\"attempt_count\":[\"Tentativi\",\"number\"],\"claimed_at\":[\"Prenotato il\",\"rich_text\"],\"attempted_at\":[\"Tentato il\",\"rich_text\"],\"sent_at\":[\"Inviato il\",\"rich_text\"],\"completed_at\":[\"Completato il\",\"rich_text\"],\"provider_id\":[\"ID provider\",\"rich_text\"],\"error\":[\"Errore\",\"rich_text\"],\"unsubscribe_token\":[\"Token disiscrizione\",\"rich_text\"]},\"Rules\":{\"rule_id\":[\"ID regola\",\"title\"],\"enabled\":[\"Attiva\",\"checkbox\"],\"priority\":[\"Priorità\",\"number\"],\"trigger\":[\"Evento\",\"select\"],\"after_days\":[\"Dopo giorni\",\"number\"],\"template_key\":[\"Modello\",\"rich_text\"],\"send_once\":[\"Una sola volta\",\"checkbox\"],\"repeat_days\":[\"Ripeti dopo giorni\",\"number\"],\"min_gap_days\":[\"Intervallo minimo giorni\",\"number\"]},\"Templates\":{\"template_key\":[\"Chiave modello\",\"rich_text\"],\"locale\":[\"Lingua\",\"select\"],\"subject\":[\"Oggetto\",\"rich_text\"],\"body_html\":[\"HTML\",\"rich_text\"],\"cta_label\":[\"Testo pulsante\",\"rich_text\"],\"cta_url\":[\"Link pulsante\",\"url\"],\"unsubscribe_label\":[\"Testo disiscrizione\",\"rich_text\"],\"approved\":[\"Approvato\",\"checkbox\"]}};\nconst marketingSources={\"00000000-0000-4000-8000-000000000001\":\"Campaigns\",\"00000000-0000-4000-8000-000000000002\":\"Settings\",\"00000000-0000-4000-8000-000000000003\":\"Contacts\",\"00000000-0000-4000-8000-000000000004\":\"Deliveries\",\"00000000-0000-4000-8000-000000000005\":\"Rules\",\"00000000-0000-4000-8000-000000000006\":\"Templates\"};\nfunction marketingItems(items,expected){\n const raw=items.filter(i=>i.json?.properties);\n if(expected==='Settings'&&raw.length!==1&&!items.some(i=>i.json?.key))throw new Error('Notion: serve un solo record in Modalità invio. Nessun invio.');\n return items.flatMap(item=>{\n  const p=item.json?.properties;if(!p)return [item];\n  const page=item.json;\n  const entity=marketingSources[page.parent?.data_source_id]||marketingSources[page.parent?.database_id]||('Pannello'in p?'Settings':'Campagna'in p?'Campaigns':'Chiave invio'in p?'Deliveries':'ID contatto'in p?'Contacts':'ID regola'in p?'Rules':'Chiave modello'in p?'Templates':'');\n  if(!entity)return [item];\n  const value=(name,type)=>{const prop=p[name];if(!prop)return '';if(['title','rich_text'].includes(type))return (prop[type]||[]).map(t=>t.plain_text??t.text?.content??'').join('');if(type==='date')return prop.date?.start||'';if(type==='select')return prop.select?.name||'';if(type==='relation')return (prop.relation||[]).map(r=>r.id);return prop[type]??'';};\n  if(entity==='Settings'){\n   const relation=value('Campagna di prova','relation');if(relation.length>1)throw new Error('Scegli una sola Campagna di prova in Notion.');\n   const settings={send_mode:value('Modalità','select'),test_campaign_id:relation[0]||'',test_recipient_email:value('Destinatario test','email'),max_emails_per_run:value('Invii per esecuzione','number'),max_emails_per_day:value('Invii al giorno','number'),default_min_gap_days:value('Intervallo minimo giorni','number'),timezone:value('Fuso orario','rich_text')};\n   return Object.entries(settings).map(([key,value])=>({json:{key,value},...(item.pairedItem?{pairedItem:item.pairedItem}:{})}));\n  }\n  const row=Object.fromEntries(Object.entries(marketingSchema[entity]).map(([key,[name,type]])=>[key,value(name,type)]));\n  if(entity==='Campaigns'){row.campaign_id||='notion-'+page.id.replace(/-/g,'');row._name=value('Campagna','title');}\n  return [{...item,json:{...row,_notion_page_id:page.id,_notion_entity:entity,_notion_url:page.url}}];\n });\n}\n// This branch runs only after every delivery result has been persisted.\nif ($('Prepare delivery result').isExecuted) {\n  const unresolved = $('Prepare delivery result').all().filter(item => item.json.status === 'claimed');\n  if (unresolved.length) throw new Error(unresolved.length + ' SMTP outcome(s) unconfirmed. Individual results were recorded in Notion; no automatic resend.');\n}\nif(!$('Private marketing chat').isExecuted)return [];\nconst items=marketingItems($input.all()).map(i=>i.json),request=$('Validate chat command').first().json;\nlet text=items[0]?.text||'';\nif(request.action==='draft'&&$('Validate campaign draft').isExecuted){const c=$('Validate campaign draft').first().json;const body=String(c.body_text||c.body_html||'').replace(/<li>/gi,'- ').replace(/<\\/li>/gi,'\\n').replace(/<br\\s*\\/?>/gi,'\\n').replace(/<\\/p>/gi,'\\n\\n').replace(/<[^>]*>/g,'');text='Bozza multilingua EN/IT/FR/ES/PT/DE salvata in Notion, stato review. Nessuna email inviata.\\nID: '+c.campaign_id+'\\nOggetto: '+c.subject+'\\n\\n'+body+'\\n\\nPer la prova scrivi «inviala solo a me» oppure /test '+c.campaign_id+'. Per gli iscritti: /invia '+c.campaign_id+' (richiede approvazione e modalità LIVE).';}\nelse if(items.some(i=>i.delivery_key)){\n const sent=items.filter(i=>i.status==='sent').length,failed=items.filter(i=>i.status!=='sent').length;\n const test=request.action==='test';text=(test?'TEST, solo al destinatario configurato in Notion.':'CAMPAGNA '+request.campaign_id+' APPROVATA PER IL PUBBLICO CONFERMATO.')+'\\nEmail accettate da SMTP SMTP: '+sent+'. Non inviate o fallite: '+failed+'.\\n'+(test?'Nessun invio agli altri iscritti. Puoi ripetere la prova con un nuovo messaggio.':'Gli eventuali lotti successivi proseguono dallo scheduler, con limiti e consenso ricontrollati. Il workflow deve essere pubblicato.');\n}else if(!text)text=String(items[0]?.reason||'Nessun invio eseguito. Controlla modalità, data, frequenza e Sent Marketing Emails Notion.');\nreturn [{json:{text}}];"
       },
-      "id": "c2427745-4207-4e4c-960e-5c6dcedcbaa4",
+      "id": "338269a9-2f24-4375-9d4d-19a2eaa9a568",
       "name": "Prepare verified chat response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8080,
+        8960,
         1696
       ],
       "notesInFlow": false,
@@ -1005,29 +1003,28 @@
         "message": "={{ $json.text }}",
         "options": {}
       },
-      "id": "3375cd0d-59d1-4304-962d-ecc78c58de62",
+      "id": "df60df09-4863-4b4f-934d-5b19439cae92",
       "name": "Reply in private chat",
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        8384,
+        9264,
         1696
       ],
       "notesInFlow": false,
-      "webhookId": "d39718c4-ffaf-5f62-808e-979d209a85b9",
       "notes": "Prepare only the provided Notion properties, preserving other fields. Never retry an uncertain create automatically."
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Complete campaign').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "a9de6dc0-b795-4473-ad33-c4372407a52b",
+      "id": "2af35fe4-d183-4641-981d-431c46d750a2",
       "name": "Confirmed · Complete campaign",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3408,
-        1648
+        4576,
+        -16
       ]
     },
     {
@@ -1064,13 +1061,13 @@
           "timeout": 30000
         }
       },
-      "id": "2abcf89f-a27c-4a12-a528-0b48d5697522",
+      "id": "f00476de-b1d3-4434-88f1-55c2ad2b8098",
       "name": "Notion · Complete campaign",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3104,
-        1648
+        4272,
+        -16
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1080,13 +1077,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Claim delivery').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id,_notion_delivery_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "0721f3b5-d19e-431c-b9c8-d42bbf562827",
+      "id": "9fd736ce-4663-427d-8043-145fa00c7cdb",
       "name": "Confirmed · Claim delivery",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4608,
-        1104
+        5472,
+        304
       ]
     },
     {
@@ -1123,26 +1120,26 @@
           "timeout": 30000
         }
       },
-      "id": "497c3199-19bc-4893-8b66-093a4d095b7f",
+      "id": "b0f2751a-0313-4bf0-bf30-76f6abed5dd7",
       "name": "Notion · Claim delivery",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4304,
-        1104
+        5168,
+        304
       ]
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Record delivery').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id,_notion_delivery_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "f5db4cca-8639-45fc-bd90-3b0a6c00fd23",
+      "id": "42765a28-a531-4b0c-8239-ee815198a31a",
       "name": "Confirmed · Record delivery",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6736,
-        1104
+        7600,
+        304
       ]
     },
     {
@@ -1179,13 +1176,13 @@
           "timeout": 30000
         }
       },
-      "id": "4a7b0b32-46a6-4916-a4e6-472aaa247632",
+      "id": "7740f72a-02a0-4631-b6bc-3547f9c2da18",
       "name": "Notion · Record delivery",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6432,
-        1104
+        7296,
+        304
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1195,13 +1192,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Store last marketing time').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "bf05b52a-ef76-46a5-bdf6-8d974dc5206f",
+      "id": "6ba47bfa-5e27-4ca1-9a56-dcec03d78236",
       "name": "Confirmed · Store last marketing time",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8336,
-        1088
+        9200,
+        288
       ]
     },
     {
@@ -1238,13 +1235,13 @@
           "timeout": 30000
         }
       },
-      "id": "0a053c5f-1c76-40a5-85da-4beb1f9362ef",
+      "id": "2d6b451e-de85-4dd9-82e7-b05b7df8dd6b",
       "name": "Notion · Store last marketing time",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8032,
-        1088
+        8896,
+        288
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1254,13 +1251,13 @@
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Store campaign for review').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "0c81abfc-77ea-47a2-b92c-29148b3db487",
+      "id": "925e70ba-f865-4dc9-829c-efd7547b8562",
       "name": "Confirmed · Store campaign for review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2512,
-        1856
+        3376,
+        1760
       ]
     },
     {
@@ -1297,26 +1294,26 @@
           "timeout": 30000
         }
       },
-      "id": "1bb3b880-54b9-44f6-ad4c-98f969d2a909",
+      "id": "b0bd98c2-c6de-46db-8c9e-391b98faed1b",
       "name": "Notion · Store campaign for review",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2224,
-        1856
+        3088,
+        1760
       ]
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nreturn $input.all().map((item,index)=>{const source=$('Prepare chat approval update').itemMatching(index).json;const { _notion_write_properties, _notion_target_id, _notion_body, ...row }=source;if(!item.json.id)throw new Error('Notion non ha confermato la scrittura.');return {json:{...row,_notion_page_id:item.json.id},pairedItem:{item:index}};});"
       },
-      "id": "0eaa8f78-092f-4dc7-98c7-ca018b067e16",
+      "id": "ca999520-758a-4606-9793-c0633d9b73f1",
       "name": "Confirmed · Save chat approval",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5888,
-        240
+        6512,
+        960
       ]
     },
     {
@@ -1353,13 +1350,13 @@
           "timeout": 30000
         }
       },
-      "id": "2de2dc3f-51a9-4390-b2c0-c87592d95745",
+      "id": "45620522-e553-4237-9b28-2aea99156a88",
       "name": "Notion · Save chat approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5648,
-        240
+        6272,
+        960
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1448,13 +1445,13 @@
         },
         "options": {}
       },
-      "id": "583d5733-73c2-4a43-a575-5697a5c45709",
+      "id": "d3919630-7a45-4d88-b5d5-8c5e317c2175",
       "name": "Route campaign outcome",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2784,
-        1088
+        3648,
+        288
       ]
     },
     {
@@ -1540,13 +1537,13 @@
         },
         "options": {}
       },
-      "id": "b75d1617-9286-46e7-a8cf-358f11ae3f2f",
+      "id": "3c6a12de-fb23-4248-a1d9-2438fd742dcd",
       "name": "Route chat action",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        640,
-        448
+        1552,
+        1200
       ]
     },
     {
@@ -1632,26 +1629,26 @@
         },
         "options": {}
       },
-      "id": "6d19e4d2-2db0-497b-bba5-737033897e86",
+      "id": "e39529c6-e0c2-4cf2-8ba0-17acccafe533",
       "name": "Route chat audience",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2176,
-        256
+        3072,
+        992
       ]
     },
     {
       "parameters": {
         "jsCode": "// newsletter-config:start\nconst NEWSLETTER_CONFIG = {\"brand_name\":\"Your Newsletter\",\"site_url\":\"https://example.com\",\"cta_url\":\"https://example.com/news\",\"cta_origins\":[\"https://example.com\"],\"logo_url\":\"\",\"sender_email\":\"newsletter@example.com\",\"reply_to\":\"newsletter@example.com\",\"archive_email\":\"\",\"marketing_api_url\":\"https://example.com/api/integrations/marketing\",\"public_unsubscribe_url\":\"https://example.com/api/marketing/unsubscribe\",\"private_domains\":[\"automation.example.com\"],\"firestore_project\":\"newsletter-project\",\"users_collection\":\"users\",\"pages_collection\":\"pages\",\"workspaces_collection\":\"workspaces\",\"notion_sources\":{\"Campaigns\":\"00000000-0000-4000-8000-000000000001\",\"Settings\":\"00000000-0000-4000-8000-000000000002\",\"Contacts\":\"00000000-0000-4000-8000-000000000003\",\"Deliveries\":\"00000000-0000-4000-8000-000000000004\",\"Rules\":\"00000000-0000-4000-8000-000000000005\",\"Templates\":\"00000000-0000-4000-8000-000000000006\"}};\n// newsletter-config:end\nfunction newsletterEscape(value) {\n  return String(value ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n}\nfunction newsletterHttpsParts(value) {\n  if (typeof value !== 'string' || /[\\s<>\"'\\\\]/.test(value)) return null;\n  const match = /^(https:\\/\\/([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::([0-9]{1,5}))?)([/?#][\\s\\S]*)?$/i.exec(value);\n  if (!match || match[3] && (Number(match[3]) < 1 || Number(match[3]) > 65535)) return null;\n  return {origin:match[1].toLowerCase(),hostname:match[2].toLowerCase(),suffix:match[4] || ''};\n}\nfunction newsletterCtaAllowed(value) {\n  const u = newsletterHttpsParts(value);\n  return !!u && NEWSLETTER_CONFIG.cta_origins.some(origin => origin.toLowerCase() === u.origin);\n}\nfunction newsletterCapabilityAllowed(value) {\n  const base = NEWSLETTER_CONFIG.public_unsubscribe_url;\n  return !!newsletterHttpsParts(base) && !/[?#]/.test(base) && typeof value === 'string' &&\n    value.startsWith(base + '?token=') && /^[a-f0-9]{64}$/.test(value.slice(base.length + 7));\n}\nfunction assertPublicMarketingContent(value, capabilityUrl) {\n  let text = String(value || '').replace(/&#(x[0-9a-f]+|[0-9]+);?/gi, (_, n) => {\n    const code = parseInt(n[0].toLowerCase() === 'x' ? n.slice(1) : n, n[0].toLowerCase() === 'x' ? 16 : 10);\n    return code <= 0x10ffff ? String.fromCodePoint(code) : '';\n  }).replace(/&(amp|colon|sol|period|tab|newline);/gi, (_, n) => ({amp:'&',colon:':',sol:'/',period:'.',tab:'\\t',newline:'\\n'}[n.toLowerCase()]));\n  for (let i = 0; i < 2; i++) text = text.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));\n  if (capabilityUrl && newsletterCapabilityAllowed(capabilityUrl)) text = text.split(capabilityUrl).join('');\n  const internal = /(?:\\/webhook(?:-test)?\\/|\\b(?:localhost|[a-z0-9.-]+\\.(?:local|internal)|home\\.arpa)\\b|\\b(?:0|10|127)\\.(?:\\d{1,3}\\.){2}\\d{1,3}\\b|\\b169\\.254\\.\\d{1,3}\\.\\d{1,3}\\b|\\b192\\.168\\.\\d{1,3}\\.\\d{1,3}\\b|\\b172\\.(?:1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}\\b|\\[(?:::1|f[cd][a-f0-9:]+|fe[89ab][a-f0-9:]+)\\])/i;\n  const credential = /(?:NEWSLETTER_API_KEY|MARKETING_WEBHOOK_URL|\\bBearer\\s+[a-z0-9._~+\\/-]{16,}|\\bre_[a-z0-9_]{24,}\\b|\\b(?:sk_live_|sk_test_|sk-proj-|sk-)[a-z0-9_-]{16,}\\b|https?:\\/\\/[^\\s\\/<>\"']+@|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/i;\n  const privateDomain = NEWSLETTER_CONFIG.private_domains.some(domain => {\n    const escaped = domain.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n    return new RegExp('(?:^|[^a-z0-9-])(?:[a-z0-9-]+\\\\.)*' + escaped + '(?:$|[^a-z0-9.-])', 'i').test(text);\n  });\n  if (internal.test(text) || credential.test(text) || /\\b[a-f0-9]{64}\\b/i.test(text) || privateDomain)\n    throw new Error('Marketing content contains private infrastructure or credential-like data. Review the template.');\n}\nfunction newsletterEmail({locale='en', direction='ltr', subject='', preheader='', heading='', content='', ctaLabel='', ctaUrl='', footer=''} = {}) {\n  const e = newsletterEscape, c = NEWSLETTER_CONFIG;\n  const language = /^[a-z]{2}(?:-[a-z]{2})?$/i.test(locale) ? locale : 'en';\n  const logo = c.logo_url && newsletterCtaAllowed(c.logo_url)\n    ? `<img src=\"${e(c.logo_url)}\" width=\"40\" height=\"40\" alt=\"\" style=\"display:block;width:40px;height:40px;border:0\">`\n    : '<table role=\"presentation\" width=\"40\" height=\"40\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" bgcolor=\"#2454d6\" style=\"border-radius:9px;color:#fff;font:700 27px/40px Arial,sans-serif\">&#9993;</td></tr></table>';\n  const button = ctaLabel && newsletterCtaAllowed(ctaUrl) ? `<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\" style=\"padding:12px 0 4px\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td bgcolor=\"#2454d6\" style=\"border-radius:8px;mso-padding-alt:14px 24px\"><a data-newsletter-cta href=\"${e(ctaUrl)}\" style=\"display:inline-block;padding:14px 24px;border:1px solid #2454d6;border-radius:8px;background:#2454d6;color:#fff;font:700 15px/22px Arial,sans-serif;text-decoration:none\">${e(ctaLabel)}</a></td></tr></table></td></tr></table>` : '';\n  return `<!doctype html><html lang=\"${e(language)}\" dir=\"${direction==='rtl'?'rtl':'ltr'}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\"><title>${e(subject)}</title><style>@media only screen and (max-width:480px){.newsletter-email-outer{padding:16px 10px!important}.newsletter-email-pad{padding:24px 20px!important}.newsletter-email-heading{font-size:25px!important;line-height:32px!important}}</style></head><body style=\"margin:0;padding:0;background:#f5f7fb;color:#101623;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all\">${e(preheader)}</div><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" bgcolor=\"#f5f7fb\"><tr><td class=\"newsletter-email-outer\" align=\"center\" style=\"padding:32px 12px\"><!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\"><tr><td><![endif]--><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;table-layout:fixed;background:#fff;border:1px solid #d7dee8;border-radius:12px\"><tr><td class=\"newsletter-email-pad\" style=\"padding:24px 32px;border-bottom:1px solid #d7dee8\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td width=\"40\"><a href=\"${e(c.site_url)}\" style=\"text-decoration:none\">${logo}</a></td><td style=\"padding-left:12px;font:700 23px/30px Arial,sans-serif\"><a href=\"${e(c.site_url)}\" style=\"color:#101623;text-decoration:none\">${e(c.brand_name)}</a></td></tr></table></td></tr><tr><td class=\"newsletter-email-pad\" style=\"padding:32px;color:#344054;font:16px/26px Arial,sans-serif;overflow-wrap:anywhere\">${heading?`<h1 class=\"newsletter-email-heading\" style=\"margin:0 0 22px;color:#101623;font-size:28px;line-height:36px\">${e(heading)}</h1>`:''}${content}${button}</td></tr><tr><td data-newsletter-footer class=\"newsletter-email-pad\" style=\"padding:22px 32px;border-top:1px solid #d7dee8;background:#f5f7fb;color:#667085;font:12px/20px Arial,sans-serif;text-align:center\"><p style=\"margin:0 0 8px\">${e(c.brand_name)} · <a href=\"${e(c.site_url)}\" style=\"color:#667085\">${e(newsletterHttpsParts(c.site_url)?.hostname || '')}</a></p>${footer}</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;\n}\n\nreturn $input.all().flatMap((item,index)=>{\nconst d=$('Route campaign outcome').itemMatching(index).json,receipt=item.json;\nif(receipt.contactId!==d.contact_id||receipt.email!==d.email||receipt.consentAt!==d.consent_at)throw new Error('Firestore recipient check failed or no longer matches this consent.');\nif(receipt.eligible===false)return [];\nif(receipt.eligible!==true)throw new Error('Invalid Firestore eligibility receipt.');\nconst url=String(receipt.unsubscribeUrl||'');\nif(!newsletterCapabilityAllowed(url))throw new Error('Invalid Your Newsletter unsubscribe capability.');\nreturn {json:{...d,unsubscribe_token:url.slice(url.indexOf('token=')+6),unsubscribe_url:url},pairedItem:{item:index}};\n});"
       },
-      "id": "89f980a4-a0d4-4551-9130-6aeec914858c",
+      "id": "b1cab55a-80e2-4bab-b84b-c8e60fc5a8be",
       "name": "Confirm canonical recipient",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3392,
-        1104
+        4256,
+        304
       ]
     },
     {
@@ -1683,13 +1680,13 @@
           "timeout": 15000
         }
       },
-      "id": "69f76bc5-a2cc-4933-8fcd-87fae0a9fcb1",
+      "id": "6ad04e7c-01b5-4080-8870-d38f2be2c442",
       "name": "Recheck consent before send",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4912,
-        1104
+        5776,
+        304
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1710,140 +1707,139 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        5520,
-        1104
+        6384,
+        304
       ],
-      "id": "1134f9a1-52db-4d3d-b8c8-7dfb9b7e2a3a",
+      "id": "68b5102f-ec9e-469f-8c80-eb7a182f92f5",
       "name": "Send SMTP marketing email",
-      "webhookId": "7bd5498a-99b3-548f-abec-a55cb765464e",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "content": "# Newsletter Campaigns\n\n### How it works\nRun newsletter and lifecycle campaigns from Notion through SMTP. The dispatcher checks consent, timing, frequency caps and delivery history, freezes the approved audience, rechecks canonical consent and records confirmed delivery. A private operator chat supports previews and explicit human approval. Optional OpenAI drafting creates multilingual copy for review; generated content cannot authorize subscriber sends.\n\n### Setup\n1. Use the accompanying configuration package: fill `config.json` from `config.example.json`, run `python configure.py config.json --out configured`, then import both configured newsletter workflows.\n2. Create and share the six Notion data sources described in the setup guide. Configure their IDs, branding, sender, timezone, lifecycle rules and delivery caps. Connect Notion and SMTP credentials; connect OpenAI only for AI drafting.\n3. Provide a compatible canonical consent API and public unsubscribe endpoint. The required backend is documented but not included. Pair this template with Newsletter Consent Sync.\n4. Create one Settings row. Begin in PREVIEW, then run a manual TEST with one consented address. Inspect the recipient, message, ledger and approval paths before enabling LIVE and the hourly schedule.\n5. Use one dispatcher: Notion claims are not atomic. Reconcile uncertain SMTP acceptance before retrying. Generic backend/provider acceptance tests remain unperformed.\n\n### Customization\nEdit reviewed copy, translations, templates, approved CTA origins, audiences and schedules without bypassing consent or approval checks.",
-        "height": 544,
-        "width": 816,
+        "content": "## Automated Newsletter Campaigns\n\nAutomate newsletter campaigns and lifecycle emails using Notion, SMTP and optional AI-powered content generation, with consent verification and human approval.\n\n## How it works\n\n- Loads campaigns, contacts, settings and automation rules from Notion.\n- Selects eligible recipients based on consent, segmentation and delivery history.\n- Applies scheduling, frequency limits and duplicate prevention.\n- Sends branded HTML emails with personalized unsubscribe links via SMTP.\n- Records delivery results in Notion.\n- Supports campaign drafting, testing and human approval through a private n8n chat.\n- Optionally generates multilingual content with OpenAI.\n\n## Setup\n\n1. Configure Notion, SMTP, HTTP Header Auth and optionally OpenAI credentials.\n2. Create the six required Notion data sources: Campaigns, Settings, Contacts, Deliveries, Rules and Templates.\n3. Use the configuration package to set database IDs, branding and sender details.\n4. Configure the external consent API and unsubscribe endpoint.\n5. Set delivery limits, timezone and test recipient in Notion.\n6. Validate the workflow in PREVIEW and TEST modes before enabling LIVE.\n\n## Customization\n\n- **Branding:** Logo, colors, sender details and email layout.\n- **Campaigns:** Audience segments, templates and lifecycle rules.\n- **AI:** Model, prompts and supported languages.\n- **Scheduling:** Sending frequency, time windows and delivery limits.\n\n## Additional info\n\nSupports four operating modes: PAUSED, PREVIEW, TEST and LIVE.\n\nAI drafting supports six languages and requires human review.\n\nDesigned to work alongside Newsletter Consent Sync. A compatible external consent backend is required and not included.\n\nAvoid overlapping executions and manually reconcile unconfirmed SMTP deliveries before retrying.",
+        "height": 976,
+        "width": 576,
         "color": 1
       },
-      "id": "e39fefe5-6d40-4dcd-a8d6-99c93265ecb7",
+      "id": "ffc7f933-7a10-43d5-bb14-e729de6c63a0",
       "name": "[TPA] 00 Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -880,
-        0
+        208,
+        80
       ]
     },
     {
       "parameters": {
         "content": "## 1. Select eligible deliveries\n\nApply consent, deduplication, timing and delivery caps. Manual TEST is separate from LIVE dispatch.",
-        "height": 448,
+        "height": 496,
         "width": 2688,
         "color": 7
       },
-      "id": "dd3dc81c-2ce5-47da-9774-07cea4bc1501",
+      "id": "21e24014-306f-4d99-961c-a43a4f99d7e3",
       "name": "[TPA] 01 Select eligible deliveries",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        880
+        864,
+        80
       ]
     },
     {
       "parameters": {
         "content": "## 2. Verify consent and reserve\n\nCheck canonical identity and consent, persist a delivery claim, then recheck consent before sending.",
-        "height": 448,
+        "height": 352,
         "width": 2400,
         "color": 7
       },
-      "id": "dc93c39e-87e8-4f29-90aa-12363f3895b3",
+      "id": "f12f2cc7-8a26-43d8-8109-e932e1195754",
       "name": "[TPA] 02 Authorize and reserve",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2720,
-        880
+        3584,
+        176
       ]
     },
     {
       "parameters": {
         "content": "## 3. Send and record\n\nEnforce TEST/LIVE scope and record confirmed SMTP acceptance; reconcile uncertain results before retrying.",
-        "height": 448,
+        "height": 352,
         "width": 1872,
         "color": 7
       },
-      "id": "cc1645be-b389-4629-ac94-f9910af1db86",
+      "id": "5ea1c873-7b37-43eb-8c60-3f7d4689c8af",
       "name": "[TPA] 03 SMTP and ledger",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5152,
-        880
+        6016,
+        176
       ]
     },
     {
       "parameters": {
         "content": "## 4. Advance LIVE history\n\nVerify the marketing timestamp after a confirmed LIVE send; recover history writes without sending again.",
-        "height": 448,
+        "height": 352,
         "width": 1456,
         "color": 7
       },
-      "id": "9269d804-86bc-488a-90d6-ca8c2e62c216",
+      "id": "45f3c7e5-29f9-4a08-8ead-f9696c14d7f5",
       "name": "[TPA] 04 Marketing history",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        7056,
-        880
+        7920,
+        176
       ]
     },
     {
       "parameters": {
         "content": "## 5. Freeze or complete\n\nFreeze the first LIVE audience and confirm later completion; TEST never closes a LIVE campaign.",
-        "height": 320,
+        "height": 288,
         "width": 880,
         "color": 7
       },
-      "id": "2be67f6c-7ad3-4b8a-a123-885db2ef89f2",
+      "id": "8f702eee-214f-4fae-b082-0c041ee5b4e7",
       "name": "[TPA] 05 Campaign lifecycle",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2720,
-        1520
+        3888,
+        -128
       ]
     },
     {
       "parameters": {
         "content": "## 6. Preview or explain a block\n\nExplain the selection result without claiming a delivery or sending email.",
-        "height": 288,
+        "height": 256,
         "width": 560,
         "color": 7
       },
-      "id": "f4b2f049-c80c-40f9-bc59-32e830343ebb",
+      "id": "470f58ab-d713-42ed-acdb-ba728807d0b8",
       "name": "[TPA] 06 Preview or blocked",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2720,
-        1900
+        3920,
+        544
       ]
     },
     {
       "parameters": {
         "content": "## 7. Route the operator request\n\nRead current Notion context and route help, drafting, TEST or subscriber preview. AI cannot authorize subscriber sends.",
-        "height": 656,
+        "height": 512,
         "width": 2384,
         "color": 7
       },
-      "id": "600374b6-a1be-409e-8b8b-5cf9b41506d0",
+      "id": "7bf62fb3-ffbe-4574-a885-e93414e54975",
       "name": "[TPA] 07 Private chat",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        0
+        896,
+        896
       ]
     },
     {
@@ -1853,13 +1849,13 @@
         "width": 3600,
         "color": 7
       },
-      "id": "4ea32608-c8a7-4165-a106-80dcb1165c46",
+      "id": "5e59f41d-6d8b-44b0-8eca-fd02ce6ff4bd",
       "name": "[TPA] 08 Subscriber approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2416,
-        0
+        3312,
+        912
       ]
     },
     {
@@ -1869,13 +1865,13 @@
         "width": 2720,
         "color": 7
       },
-      "id": "e6ce6885-7099-4158-a53c-5b703b438497",
+      "id": "a645005b-9f39-4725-ae52-9302c570ba6b",
       "name": "[TPA] 09 AI drafts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        1520
+        896,
+        1504
       ]
     },
     {
@@ -1885,12 +1881,12 @@
         "width": 560,
         "color": 7
       },
-      "id": "05d2d92c-7190-4584-8d51-9c8f470eeed7",
+      "id": "0a4cf4d9-98e9-4b82-8fa0-b07684022f8c",
       "name": "[TPA] 10 Chat receipt",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        8000,
+        8880,
         1520
       ]
     }
@@ -2649,19 +2645,8 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "timeSavedMode": "fixed",
-    "timezone": "Europe/Rome",
-    "saveDataErrorExecution": "all",
-    "saveDataSuccessExecution": "none",
-    "saveManualExecutions": false,
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
-    "saveExecutionProgress": false,
-    "executionTimeout": 1800
+    "binaryMode": "separate"
   },
-  "nodeGroups": [],
   "active": false,
-  "pinData": {},
-  "tags": []
+  "nodeGroups": []
 }

@@ -474,8 +474,8 @@
       "snapshot": "catalog/n8n-published/23213/public-export.json",
       "sourcePath": "workflows/n8n-notion-workflow-backup/workflow.json",
       "sourceUrl": "https://github.com/paoloronco/n8n-templates/blob/main/workflows/n8n-notion-workflow-backup/workflow.json",
-      "summary": "32 nodi più companion setup da 12 nodi nel pacchetto storico GitHub (10 operativi e 2 note). V4 unificata: 30 nodi, candidatura #22936 in review.",
-      "comparison": "V3: 32 nodes plus the 12-node setup companion (10 operational, 2 notes) from repository history. Unified V4: 30 nodes, submission #22936 under review.",
+      "summary": "La V3 pubblicata conserva 32 nodi e il companion storico. La V4.1 unificata da 30 nodi appartiene alla submission distinta #22936.",
+      "comparison": "Published V3 retains 32 nodes and the historical setup companion. The unified 30-node V4.1 is the separate submission #22936.",
       "purchase": null
     }
   ],

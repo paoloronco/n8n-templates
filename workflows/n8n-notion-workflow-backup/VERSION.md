@@ -1,10 +1,11 @@
-# Version 4.0.0
+# Version 4.1.0
 
-Unified backup and catalog setup, replacing the separate V3 setup companion.
+Production backup and English documentation improvements for the existing submission #22936.
 
-- Canonical template: `workflow.json` (30 nodes: 24 operational nodes and 6 sticky notes).
-- SHA-256: `82fbbb440d0ef1407241cde4b85fc7365d05a1843d0c62dcba071b872e95515c`.
-- Canvas: the owner's final arrangement, including 13 adjusted node positions and 2 resized section notes.
-- Production and template share execution code, connections and structural node identities. The template uses generic destination/account configuration, excludes credential bindings, private instance metadata and the owner documentation link, and imports inactive.
-- Validation: 54 automated checks passed against the distribution file. The same runtime passed a full 64/64 source check, setup-only, changed/unchanged attachment reuse and an actual JSON restore import. The final geometry refinement introduces no runtime changes.
-- GitHub publication does not imply Gumroad publication or Creator Portal submission/approval.
+- Canonical template: `workflow.json`, with 30 nodes: 24 operational nodes and 6 sticky notes.
+- SHA-256: `0c25e201674d581c52df751d680428a0aff516e640d53ea938d8a2110dbfa9f6`.
+- The three updated Code-node bodies match the configured production engine exactly. Account destinations, credential associations, instance webhook IDs and runtime state are excluded.
+- All reviewed node IDs, names, positions, connections and sticky-note dimensions/colors are preserved. The overview and catalog-section text explain the six English sections and current setup.
+- Runtime defaults specify `Europe/Rome`, separate binary storage and no saved execution data. Review these settings after importing; an editor may retain instance defaults.
+- The template imports inactive and needs destination URLs, a Notion parent page or data source, and credentials before use.
+- See `VALIDATION.md` for checks and their boundaries. Submission for review is distinct from approval.

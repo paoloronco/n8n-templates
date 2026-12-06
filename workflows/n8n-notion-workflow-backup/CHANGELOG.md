@@ -1,5 +1,18 @@
 # Changes
 
+## V4.1 — conditional updates and English documentation
+
+- Port the current production engine into the reviewed template canvas.
+- Compare effective workflow definitions and use verified caches to avoid replacing unchanged JSON, documentation and catalog properties.
+- Improve readback, retries, uncertain-write reconciliation and preservation of personal content and recoverable backups.
+- Generate all six standard documentation sections in English from source notes and the actual graph, retaining meaningful permissions, configuration fields and native formatting.
+- Keep original sticky notes in their dedicated child page and recognize existing custom README content during upgrades.
+- Keep useful endpoint information in database properties without adding endpoint-inventory JSON blocks to workflow pages.
+- Remove private destination IDs and account bindings; keep generic configuration separate from execution code.
+- Preserve node identities, positions, connections and sticky-note geometry. Refresh two notes and the six-section setup guide.
+
+
+
 ## V4 — unified backup and setup
 
 - Fold catalog provisioning into the main backup workflow. Import one workflow instead of configuring a setup companion.

@@ -1,28 +1,30 @@
-# Validation scope — V4
+# Validation scope — V4.1
 
-## Current presentation checks
+## Distribution checks
 
-The public JSON preserves the latest owner-arranged 30-node canvas, its node IDs, sticky-note content and geometry. It has a yellow overview of 229 words and five white section notes under 50 words. Personal credential bindings, instance webhook IDs and export metadata are removed. Operational parameters and connections match the preceding V4 template. No workflow execution or account/provider acceptance test was performed for this presentation update.
+- 87 automated checks passed with the exact distribution JSON substituted into the runtime-contract suite. They cover setup/reuse, schema compatibility, source discovery, changed and unchanged definitions, attachment integrity, owner-content preservation, retries and English documentation quality.
+- All nine Code nodes compile. Connection targets exist, operational nodes are enabled, and the workflow is inactive.
+- The updated Initialize backup, Advance verified backup and Backup report bodies match the configured production engine exactly. Destination configuration is generic and is not copied from the live instance.
+- The public JSON has no personal destination page/database/data-source IDs, credential associations, instance webhook IDs, private hostnames, pinned data, source instance workflow ID or runtime state. Structural node IDs remain intact.
+- All 30 reviewed node IDs, names, positions and connections are preserved. Sticky-note dimensions and colors are unchanged. Only the overview and catalog-section wording is refreshed; the overview contains 253 words and has the six standard English headings.
 
-## Historical runtime evidence
+## Configured real-account checks
 
-The following checks describe earlier configured runtime validations. They were not rerun for the current export.
+A private inactive copy of the distribution was imported through the normal n8n editor. Only test destination settings and existing credentials were configured. Its dedicated Notion parent/catalog was separate from the operational catalog; the two selected source workflows were read without modification or execution.
 
-The public `workflow.json` contains 30 nodes: 24 operational nodes and 6 sticky notes. It uses the unified runtime with catalog setup in the same workflow. The final owner refinement changes 13 node positions and the dimensions of 2 sticky notes. Operational code, node identities, connections and sticky-note text are unchanged by that refinement.
+| Check | Result |
+| --- | --- |
+| Initial setup and backup | 2/2 sources created; 33 Notion requests, 14 writes; no errors, warnings or retries |
+| Repeat without source changes | 2/2 unchanged; 12 Notion requests, zero writes; no errors, warnings or retries |
+| Saved documentation | All six English section headings verified on both records; original notes retained in dedicated child pages |
+| Saved JSON | Both complete attachments downloaded independently; nodes and connections matched their current source definitions |
 
-### Recorded automated checks
+The engine's existing configured production validation also covered the full source inventory, cache reuse, source updates and protection of personal content. These results are distinct from the isolated distribution check above.
 
-- All 54 existing behavioral, provisioning, endpoint and runtime-contract checks passed against the exact distribution JSON.
-- The checks cover discovery and pagination, changed and unchanged sources, large JSON attachments, byte/hash verification, personal-content preservation, bounded retries, setup reuse, compatible schemas and published endpoint metadata.
-- Runtime-contract checks compile the Code nodes and verify the HTTP request paths, bodies and download handling.
-- The public artifact was checked for credential bindings, owner email addresses, private instance/resource identifiers and owner documentation links. Destination configuration uses generic examples and empty IDs.
-- Node positions, sticky-note geometry and structural identities were compared with a fresh owner export. The execution graph matches the previously verified unified runtime.
+The temporary validation workflow is inactive and archived. Temporary Notion data is retained only as recoverable validation evidence. No source-provider actions or SMTP deliveries were executed.
 
-### Recorded real-account checks of the same runtime
+## Scope and limits
 
-- A full instance run processed 64 eligible sources: 48 updated and 16 unchanged, with no failures, retries or warnings.
-- A setup-only run verified the existing catalog and 17 managed properties without exporting source workflows.
-- A changed-source run updated documentation and the JSON attachment. The next unchanged-source run reused the same page, attachment, bytes and SHA-256 digest.
-- A JSON attachment downloaded from Notion was imported into a separate inactive n8n workflow. Its nodes and connections matched the downloaded export. The restore copy and validation workflows were then archived.
+Importing users must configure their own destination URLs/IDs and credentials. A normal editor import can retain instance settings or automatically select matching credentials: review selected accounts, execution logging, binary storage, time zone and activation before use.
 
-These recorded checks used configured accounts. The public template intentionally removes those bindings and requires the importing user to configure and test their own instance. The final geometry-only refinement was checked structurally and with the automated suite; no additional live publication or source-workflow execution was needed for it.
+The real-account checks exercise the configured backup, not the operational behavior of its source workflows. The automated suite covers fault cases using controlled API responses. SMTP delivery and other deployments' credentials, permissions, storage backends and account limits require their own checks. These validations do not imply Creator Portal acceptance.

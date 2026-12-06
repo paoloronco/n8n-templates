@@ -1,45 +1,52 @@
-# n8n Workflow Backup to Notion · V4
-
-## n8n publication and source versions
-
-- [n8n #23213 — V3](https://n8n.io/workflows/23213-back-up-workflow-catalog-json-to-notion-with-n8n-api/): V3: 32 nodes plus the 12-node setup companion (10 operational, 2 notes) from repository history. Unified V4: 30 nodes, submission #22936 with changes requested. [Published release reference](https://github.com/paoloronco/n8n-templates/tree/main/catalog/n8n-published/23213).
-- The main `workflow.json` is the latest owner-arranged V4 candidate for submission #22936, with personal instance bindings removed. Paolo performs the final manual resubmission. The published V3 remains separate.
+# n8n Workflow Backup to Notion
 
 ![n8n Workflow Backup to Notion](cover.png)
 
-Back up saved n8n workflows into a structured Notion catalog. One workflow creates or reuses the catalog, generates documentation from sticky notes, attaches a complete JSON export and verifies the downloaded file. Existing pages, personal notes and unchanged attachments are reused.
+## Quick overview
 
-The unified revision replaces V3's separate setup companion. Import only **workflow.json**.
-
-[Download workflow JSON](https://github.com/paoloronco/n8n-templates/raw/refs/heads/main/workflows/n8n-notion-workflow-backup/workflow.json) · [Validation](VALIDATION.md) · [Changes](CHANGELOG.md)
-
-The legacy `setup-notion-catalog.json` file remains for existing V3 download links. V4 does not call or require it. The complete two-file V3 package is available in the [repository history](https://github.com/paoloronco/n8n-templates/tree/3cf0e9a9fa2e9d572ff3f8030aa6db3d7795ecf8/workflows/n8n-notion-workflow-backup).
+Maintain a Notion catalog of active, inactive and archived n8n workflows. Each record contains a six-section English guide, original sticky notes in a child page and a complete verified JSON attachment. Changed content is updated while personal writing and recoverable backups are preserved.
 
 ## How it works
 
-1. Create or adopt a catalog through the same paced API loop used by the backup.
-2. Read active, inactive and archived workflows visible to the n8n API account, following pagination and configured exclusions.
-3. Match each source ID to one stable Notion page. Keep the previous export when a source becomes unavailable.
-4. Generate a five-section guide and an appendix containing the original sticky-note text. Protect recognized personal edits and the Notes property.
-5. Upload one formatted JSON attachment and download it to verify its identity, bytes and hash before retiring a previous managed copy.
-6. Reuse recent checks for unchanged sources, with periodic full verification. Update documentation blocks in place where possible and verify insertions by reading them back.
+1. Create or reuse a catalog with an inline database, 17 typed properties and a restore guide. Setup runs inside the same workflow.
+2. Discover workflows through the n8n API, following pagination, configured filters and overlap checks. Match each source ID to one catalog record.
+3. Generate **Quick overview**, **How it works**, **Setup**, **Customization**, **Requirements** and **Additional info** in English. Use source notes and derive missing guidance from the graph without an AI service. Keep original note text in **Template sticky notes**.
+4. Compare the effective workflow definition, documentation and catalog metadata. Reuse valid checks and update only changed content. Saving an equivalent definition does not replace its attachment.
+5. Upload the complete JSON directly to its record and download it to verify its bytes, hash and identity before retiring a previous managed copy. Failures retain the recoverable backup.
+6. Preserve recognized personal edits and unrelated blocks. Mark missing sources **Unavailable** without deleting their last documentation or attachment. Report incomplete coverage as failure.
 
-Supported published webhook, form, chat and messaging endpoints are documented from the published source graph during the same source read. Draft routes are not treated as live endpoints. No second ingress inventory pass or companion workflow is required.
+Requests are paced and retries are bounded. Uncertain creations and appends are reconciled by reading their results before repeating writes. Full attachment verification occurs at least every 24 hours, at the next eligible run. Useful endpoint metadata stays in database properties; no endpoint-inventory JSON block is added to pages.
 
 ## Setup
 
-1. Import **workflow.json** and keep it inactive while configuring it.
-2. Select an n8n API credential in **n8n API · read only**. It needs workflow list/read and execution list permissions; the backup does not modify or execute source workflows.
-3. Select the same Notion integration credential in **Notion API · snapshots & audit** and **Upload complete JSON file**. Share the intended parent page or existing catalog with that integration.
-4. Edit **Configuration**. Set `n8nOrigin` and `n8nApiBase`, then either a shared `notionParentPageId` or an existing `documentationDataSourceId`.
-5. Leave the data source empty to create a dedicated child page, inline database, 17 typed properties and a restore guide. Keep a stable `catalogTitle`; subsequent runs reuse it. Run initial setup sequentially for a parent/title combination.
-6. Use `propertyNames` to adopt existing column names. For example, map `Name` to `Workflow`, `Workflow link` to `Apri n8n` and `Updated at` to `Last updated on`. Supported aliases are Name, Workflow link, Updated at, Webhook URLs, HTTP methods and Authentication. Keep ID, Status, Trigger, Notes and export-property names unchanged. Existing types must match; personal fields remain untouched.
-7. Set `operation` to `setup` for a manual catalog-only run, or `backup` for a manual backup. Scheduled executions always back up. No setup workflow ID is needed.
-8. Run manually, inspect the report and a Notion page, then repeat the run to check reuse. Configure binary storage, retention, time zone and schedule before publishing the configured workflow in your instance.
+1. Import [workflow.json](workflow.json) and keep it inactive while configuring it. The unified workflow does not require the legacy V3 setup companion.
+2. Select a read-only n8n API credential in **n8n API · read only**, with workflow list/read and execution list permissions. The backup does not run or modify source workflows.
+3. Select the same Notion integration in **Notion API · snapshots & audit** and **Upload complete JSON file**. Grant read, insert, update and file-upload access; share the intended parent page or existing catalog with that integration.
+4. In **Configuration**, replace `n8nOrigin` and `n8nApiBase` with your instance and API URLs. The HTTPS examples are values to replace. For a self-hosted API in the same container, `http://127.0.0.1:5678/api/v1` is supported.
+5. For automatic setup, set `notionParentPageId` and leave `documentationDataSourceId` empty. Keep a stable `catalogTitle`; later runs reuse the created page and database. Run first-time setup sequentially for each parent/title combination.
+6. For an existing catalog, set `documentationDataSourceId` and `documentationRootPageId`. A Notion data source ID can differ from its database ID. Use `propertyNames` for compatible aliases; keep ID, Status, Trigger, Notes and export-property names unchanged. Conflicting property types fail without replacing existing data.
+7. Leave notification flags false for operation without email. To enable notifications, select SMTP credentials in **Send backup email**, set `emailTo` and `emailFrom`, then enable the desired flags. If using an independent error workflow, select it in workflow settings before setting `externalErrorHandler` to true.
+8. Use `operation: "setup"` for a manual setup-only run, or `operation: "backup"` for a manual backup. Scheduled runs always back up. Run twice, inspect the report and saved pages, change a sample source and verify the resulting update.
+9. Download a JSON attachment and import it into a separate inactive workflow. Check its nodes and connections, reconnect credentials and review redacted values before activation. Review binary storage, logging, time zone and schedule before enabling unattended backups.
 
-Email is optional. Enable its notification flags only after configuring the SMTP node and sender/recipient fields. If an independent n8n error workflow is used, select it in workflow settings before enabling `externalErrorHandler`.
+## Customization
 
-## Catalog properties
+- Adjust the hourly schedule, initially minute 37 in `Europe/Rome`, and the 45-minute run budget.
+- Keep `includeInactive` true. Adjust `includeArchived`, `includeWorkflowIds` and `excludeWorkflowIds` to define the source scope. Names beginning `Temporary -` are excluded as maintenance workflows.
+- Keep Notion requests at least 0.35 seconds apart; the distribution default is one second. Increase pacing for a workspace that needs fewer requests.
+- Use `forceFullVerification` for an immediate attachment audit. Successful production executions persist the verification cache; manual editor executions do not persist workflow static data and can repeat checks.
+- Improve source sticky notes to improve generated documentation. Put personal commentary in **Notes** or outside managed README sections. Recognized manual README edits are preserved and reported.
+- Adjust `notionMaxFileBytes`, initially 5 MiB, to the account's actual upload allowance. This implementation supports single-part uploads up to 20 MiB; oversized exports fail while retaining the previous copy.
+- Optional property aliases cover Name, Workflow link, Updated at, Webhook URLs, HTTP methods and Authentication. Existing views and unrelated properties are preserved.
+
+## Requirements
+
+- n8n with its public API and native HTTP Request, Code, Merge, Wait and Extract from File nodes. No community nodes, AI API or separate setup workflow are required.
+- A supported binary-data backend and enough capacity for export files and verification state. The workflow requests separate binary storage; configure a backend supported by the deployment mode.
+- Notion API version `2026-03-11`, including data sources and file uploads, and sufficient upload allowance.
+- SMTP only when optional email notifications are enabled. Execution logging is disabled in the distribution; enable it temporarily in a private test copy when inspecting a run.
+
+The catalog creates or checks these columns:
 
 | Property | Type | Purpose |
 | --- | --- | --- |
@@ -49,7 +56,7 @@ Email is optional. Enable its notification flags only after configuring the SMTP
 | Trigger | Multi-select | Invocation types |
 | Workflow link | URL | Open the source in n8n |
 | Updated at | Date | Source modification time |
-| Notes | Text | Personal notes, preserved |
+| Notes | Text | Personal writing preserved by the backup |
 | Node count | Number | Nodes excluding sticky notes |
 | Tags | Multi-select | Source tags |
 | Active | Checkbox | Source activation state |
@@ -59,22 +66,14 @@ Email is optional. Enable its notification flags only after configuring the SMTP
 | Backup saved at | Date | Accepted export timestamp |
 | Webhook URLs | Text | Supported published endpoints |
 | HTTP methods | Text | Published endpoint methods |
-| Authentication | Text | Authentication mode, without secret values |
+| Authentication | Text | Authentication mode without secret values |
 
-For the primary view, show the name, status, trigger, source link, update time and Notes. Technical properties can be hidden. Existing catalog views and unrelated properties are preserved.
+## Additional info
 
-## Customization
+The importable template contains no personal database/page IDs, account bindings, instance webhook IDs, private hostnames, pinned data or workflow runtime state. Its node IDs and reviewed canvas remain intact. Configure the empty destination fields before running it.
 
-- Adjust the schedule and time zone, source inclusion/exclusions, file allowance and runtime budget.
-- Keep `includeInactive` true. Names beginning `Temporary -` are excluded as maintenance workflows.
-- Keep Notion pacing at least 0.35 seconds; increase it when the workspace needs lower request pressure.
-- Use `forceFullVerification` for an immediate attachment audit. Successful production executions persist the cache; editor runs may repeat checks.
-- Improve source sticky notes to improve generated documentation. Keep personal writing in Notes or outside managed sections.
+Operational backups are private recovery copies and can retain source resource IDs, URLs and credential references. Recognized secret literals are redacted; arbitrary confidential text in custom code cannot be guaranteed to be detected. Review any operational export before sharing it. Credential values, the n8n database and encryption key, pinned data and external runtime files require separate backups.
 
-## Requirements and restore
+The JSON captures the latest saved definition, which can differ from a published version. Writes across services are not transactional; do not run concurrent copies against the same catalog. API access defines the visible source inventory.
 
-Use an n8n deployment with suitable binary storage and sufficient retention/capacity, and a Notion account whose upload allowance covers the exports. The default file allowance is 5 MiB; files exceeding the configured or supported single-part limit fail while the previous backup is retained. No AI service or community node is required.
-
-Exports contain the latest saved definition, which can differ from the published version. Operational backups can retain resource IDs, URLs and credential references. Recognized secret literals are redacted, but arbitrary confidential content in custom code is not guaranteed to be detected. Review operational exports before sharing them.
-
-To restore, download the JSON and import it into a separate inactive workflow. Reconnect credentials and review redacted values, external resources, schedules and webhooks before activation. The n8n database, encrypted credentials, encryption key, pinned data and external runtime files require separate backups.
+This is the V4.1 update for Creator Portal submission **#22936**. The previously published V3 **#23213** remains a separate release. The legacy `setup-notion-catalog.json` remains for its existing download links and is not required by V4.1. See [validation](VALIDATION.md), [changes](CHANGELOG.md) and [version details](VERSION.md). A submission for review does not imply approval.

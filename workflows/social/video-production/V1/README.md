@@ -2,7 +2,7 @@
 
 ## Creator Portal candidate #22950
 
-The JSON is a new presentation revision for [existing submission #22950](https://creators.n8n.io/workflows/22950). It repositions all 65 operational nodes and rewrites all 11 current notes. Operational definitions, surviving node IDs, connections and workflow settings are unchanged. The revised file was inspected in a fresh inactive n8n canvas; the temporary preview was archived without execution. No new Creator Portal submission has been performed. Paolo reviews and submits manually. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
+The JSON preserves the owner's final manual canvas for [existing submission #22950](https://creators.n8n.io/workflows/22950): 65 operational nodes and 11 English sticky notes. Only the exported workflow ID, version ID and instance metadata were removed. Node IDs, webhook IDs, positions, note text and geometry, connections and settings match the owner's file. This exact file was resubmitted and the Creator Portal confirmed **Under review**. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
 
 
 ## Documentation links
@@ -31,13 +31,13 @@ The interface, examples and documentation are in English. New drafts default to 
 
 The daily branch reports approved ready drafts and the publishing slots use the configured timezone. It never invents or approves content automatically. Manual publishing still requires a due approval. Keep the publishing gate closed until setup and the private YouTube test pass.
 
-The default schedule checks up to five approved ready drafts at **09:00** and publishes eligible, due drafts at **10:00, 12:00, 15:00, 18:00 and 21:00**, in `Europe/Rome`. An empty or ineligible queue produces a no-op; it does not fill the day with sample videos. Successful executions are retained for schedule monitoring.
+The default schedule checks up to five approved ready drafts at **09:00** and publishes eligible, due drafts at **10:00, 12:00, 15:00, 18:00 and 21:00**. The export inherits the importing n8n instance's timezone; set the workflow timezone explicitly to match the backend before activation. The example backend uses `Europe/Rome`. An empty or ineligible queue produces a no-op; it does not fill the day with sample videos. Review instance-level execution retention for schedule monitoring.
 
 ## Reusable public edition
 
-Version **2.0.2** contains 65 operational nodes and 11 sticky notes. The yellow main note has 187 words with How it works, Setup and Customization sections. White notes explain the functional bands in fewer than 50 words each. Setup links include the separately installed V1 runtime and configuration guide.
+Version **2.0.2** contains 65 operational nodes and 11 sticky notes. The orange main note has 187 words with How it works, Setup and Customization sections. White notes explain the functional bands in fewer than 50 words each. Setup links include the separately installed V1 runtime and configuration guide.
 
-The export excludes instance/workflow metadata, account bindings, credential IDs, execution data and production media. Node IDs are retained; canvas positions and note frames are redesigned for the presentation revision. All processing nodes remain enabled; the workflow and backend publishing gate start inactive.
+The export excludes instance/workflow metadata, account bindings, credential IDs, execution data and production media. It preserves the owner's final manual positions, note frames, node IDs and webhook IDs. All processing nodes remain enabled; the workflow and backend publishing gate start inactive.
 
 Examples use a fictional paper-bookmark brief and generic card visuals. No branded layouts, original production presets, logos, private fonts or personal sample content are distributed. Replace the example and choose your own visual identity.
 

@@ -3,39 +3,39 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "ff911ca9-593a-4aac-98d9-cbfc8961c940",
+      "id": "5911bb05-c383-446b-9cb6-09f8c6baf6f2",
       "name": "Create four private drafts",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        880,
-        224
+        272,
+        -32
       ]
     },
     {
       "parameters": {
         "jsCode": "const example={\"idempotencyKey\": \"example-paper-bookmark\", \"format\": \"wall_text\", \"channels\": [\"youtube\"], \"privateTest\": true, \"brief\": {\"title\": \"Make a paper bookmark\", \"brand\": \"Example Studio\", \"language\": \"en-US\", \"accent\": \"#666666\", \"narration\": \"A paper bookmark is a simple craft project. Choose a small sheet of paper and fold it into a long rectangle. Add a pattern with a pencil or marker. Write a short message, then place the finished bookmark inside a book. Use your own words and images when creating a real video.\", \"caption\": \"Fictional craft demonstration. Replace this example with your own content.\", \"scenes\": [{\"title\": \"Choose your paper\", \"body\": \"Use a small sheet that folds easily.\"}, {\"title\": \"Fold a rectangle\", \"body\": \"Make a long shape and press the fold flat.\"}, {\"title\": \"Add a pattern\", \"body\": \"Draw simple lines or shapes with a pencil.\"}, {\"title\": \"Keep your place\", \"body\": \"Write a short message and try it in a book.\"}]}};\nconst formats=['wall_text','hook_demo','custom_motion','wall_text'];\nreturn formats.map((format,i)=>({json:{payload:Buffer.from(JSON.stringify({...example,format,idempotencyKey:'n8n-'+$execution.id+'-'+i,brief:{...example.brief,title:example.brief.title+' '+(i+1)}})).toString('base64url')},pairedItem:{item:0}}));"
       },
-      "id": "a9554428-90cf-4f9a-ac30-4e888ef33b15",
+      "id": "a485d669-03b6-404d-b954-3f87195bdf23",
       "name": "Choose formats and audience",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        224
+        560,
+        -32
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/queue.py enqueue \" + $json.payload }}"
       },
-      "id": "8f0ea4d4-876d-4019-8b4d-7ff603a60c19",
+      "id": "7149dfba-f2f0-4ffe-a0bf-4ae36347939c",
       "name": "Queue the video draft",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
-        1456,
-        224
+        848,
+        -32
       ],
       "credentials": {
         "sshPassword": {
@@ -48,52 +48,53 @@
       "parameters": {
         "jsCode": "return $input.all().map(item=>{const j=JSON.parse(item.json.stdout||'{}');if(item.json.code!==0||!/^[a-f0-9]{32}$/.test(j.id))throw Error(j.error||'Queue submission failed');return {json:j};});"
       },
-      "id": "caa541b4-5fd2-43a1-b246-1747a72febfa",
+      "id": "989db668-6fd7-429d-9498-b520fad70a2a",
       "name": "Read job IDs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1744,
-        224
+        1136,
+        -32
       ]
     },
     {
       "parameters": {
         "amount": 20
       },
-      "id": "b97dac8f-36e5-4f61-910f-2fc144e92a8f",
+      "id": "ca296bf0-6f5b-4c77-a64b-ccd28b5723db",
       "name": "Wait for the PC",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2032,
-        448
-      ]
+        1392,
+        -32
+      ],
+      "webhookId": "67a19e58-8119-4f57-a2c5-ac482bce4d4a"
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map(({json:j},i)=>{if(!/^[a-f0-9]{32}$/.test(j.id))throw Error('Invalid job ID');const created=Date.parse(j.createdAt);if(!Number.isFinite(created))throw Error('Job creation timestamp is missing or invalid');if(Date.now()-created>3600000)throw Error('Rendering remains in the durable queue after one hour. Inspect the worker and resume the same job.');return {json:j,pairedItem:{item:i}};});"
       },
-      "id": "c1073590-33a5-424f-b1fd-83f6f263ffdf",
+      "id": "da914886-4df9-482b-8b04-f9dfe174d46a",
       "name": "Validate job ID",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2320,
-        224
+        1712,
+        -32
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/queue.py status \" + $json.id }}"
       },
-      "id": "af27ee13-5b1c-436c-8f8e-0bf29ffc5ec6",
+      "id": "b34ef080-3ce5-43cc-8381-2cc3f39449bb",
       "name": "Read render status",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
-        2608,
-        224
+        2000,
+        -32
       ],
       "credentials": {
         "sshPassword": {
@@ -106,13 +107,13 @@
       "parameters": {
         "jsCode": "return $input.all().map((item,i)=>{const j=JSON.parse(item.json.stdout||'{}');if(item.json.code!==0||!j.id)throw Error(j.error||'Status unavailable');if(j.state==='failed')throw Error(j.result?.error||'Local rendering failed; retry the same job from the review gallery');return {json:j,pairedItem:{item:i}};});"
       },
-      "id": "68a2ede0-7ef6-44d1-a7d8-a6d9444183e1",
+      "id": "1751612c-3cdd-497a-929c-b47a414c2aa5",
       "name": "Read local result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2896,
-        224
+        2288,
+        -32
       ]
     },
     {
@@ -139,26 +140,26 @@
         },
         "options": {}
       },
-      "id": "d76b70b0-6c20-4142-86c8-bb240cd603d6",
+      "id": "a8c3b5bf-1944-4a26-ac32-9d05bb02163d",
       "name": "Video ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3184,
-        224
+        2576,
+        -32
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map(({json:j},i)=>({json:{jobId:j.id,preview:'http://127.0.0.1:3850/?job='+j.id,gallery:'http://127.0.0.1:3850/',quality:j.qc,sha256:j.sha256,approval:j.approval,published:j.published===true,note:'Review the complete video and its audio, then explicitly approve this file and its selected channels in the local gallery.'},pairedItem:{item:i}}));"
       },
-      "id": "c26ed7c9-547f-4810-b091-6ba186b421ac",
+      "id": "4f85deaa-f448-44e9-a1fc-a9d3b27042d3",
       "name": "Review on the PC",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3472,
-        224
+        2864,
+        -48
       ]
     },
     {
@@ -168,39 +169,40 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "02916fc4-bc68-4028-b0ac-ad219e5c6057",
+      "id": "75231b0d-d37b-4cb6-a0c5-8aea3529c7db",
       "name": "PC pulls signed jobs",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        880,
-        960
-      ]
+        256,
+        416
+      ],
+      "webhookId": "fe8020d5-b9ad-4495-b897-180e490439e2"
     },
     {
       "parameters": {
         "jsCode": "const e=$json.body;if(!e||typeof e!=='object'||typeof e.timestamp!=='string'||!/^\\d{13}$/.test(e.timestamp)||typeof e.nonce!=='string'||!/^[a-f0-9]{24}$/.test(e.nonce)||typeof e.signature!=='string'||!/^[a-f0-9]{64}$/.test(e.signature)||typeof e.payload!=='string'||!/^[A-Za-z0-9_-]{1,10000}$/.test(e.payload))throw Error('Invalid signed envelope');return [{json:{payload:Buffer.from(JSON.stringify({timestamp:e.timestamp,nonce:e.nonce,signature:e.signature,payload:e.payload})).toString('base64url')}}];"
       },
-      "id": "af908b53-202f-452f-b920-ecfdd56e2674",
+      "id": "2e98d893-69b3-4dad-bbd2-b440634171ef",
       "name": "Validate signed envelope",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        960
+        544,
+        416
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/queue.py bridge \" + $json.payload }}"
       },
-      "id": "ebf542f4-7170-4bbb-8a83-7e960b5b864a",
+      "id": "647c8e4c-ea93-40fe-8ec8-0291c773aeb7",
       "name": "Claim or finish in durable queue",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
-        1456,
-        960
+        832,
+        416
       ],
       "credentials": {
         "sshPassword": {
@@ -213,13 +215,13 @@
       "parameters": {
         "jsCode": "let j;try{j=JSON.parse($json.stdout||'');}catch{return [{json:{ok:false,error:'Worker helper returned no valid JSON',httpStatus:502}}];}if($json.code!==0)return [{json:{ok:false,error:j.error||'Worker helper failed',httpStatus:400}}];if(j.ok!==true)return [{json:{ok:false,error:j.error||'Worker helper returned an invalid receipt',httpStatus:502}}];return [{json:{...j,httpStatus:200}}];"
       },
-      "id": "fd50885c-6ce1-49d6-8a15-7bdb1e8bcc15",
+      "id": "5ea0252b-0d7a-4654-89b0-ad3ffea7ad17",
       "name": "Read bridge response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1744,
-        960
+        1120,
+        416
       ]
     },
     {
@@ -230,26 +232,26 @@
           "responseCode": "={{ $json.httpStatus || 200 }}"
         }
       },
-      "id": "9a051603-2a20-45ee-8656-6662caeb2146",
+      "id": "69c04d12-bd9c-48d2-9793-324cf9f71ac2",
       "name": "Return to local worker",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        2032,
-        960
+        1408,
+        416
       ]
     },
     {
       "parameters": {
         "command": "python3 /opt/local-video-production/production.py status"
       },
-      "id": "2328be77-c3fb-4dd1-a839-daa1c476fe50",
+      "id": "d554fd9b-a929-4e39-ab65-40a11e7bbae1",
       "name": "Inspect local publishing host",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
-        80,
-        832
+        -512,
+        544
       ],
       "credentials": {
         "sshPassword": {
@@ -262,14 +264,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||j.ok===false)throw Error(j.error||'Production helper failed');return [{json:j}];"
       },
-      "id": "2fb3e2b4-58a5-4aec-a1f5-6a90a3c44130",
+      "id": "ff0a1344-533d-4b34-8af8-fa93b8bd56d9",
       "name": "Daily queue receipt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        2928,
-        960
+        2304,
+        416
       ]
     },
     {
@@ -283,42 +285,42 @@
           ]
         }
       },
-      "id": "db083423-8597-486d-b4e5-49e17c6f0bcb",
+      "id": "773b0e96-b60f-4596-98ea-2623c02fc018",
       "name": "One reel at each time slot",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "retryOnFail": false,
       "position": [
-        880,
-        1984
+        272,
+        1312
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{json:{payload:Buffer.from(JSON.stringify({executionId:String($execution.id),manual:$execution.mode==='test'})).toString('base64url')}}];"
       },
-      "id": "601157fc-d31c-47af-a5fa-958a15d44dcb",
+      "id": "1cd562be-8254-4a56-a5aa-24c664d4720f",
       "name": "Claim this publishing slot",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        1168,
-        1984
+        560,
+        1312
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/youtube.py local-claim \" + $json.payload }}"
       },
-      "id": "70553cb4-aa03-4f53-89e2-8c4cbcde3a1a",
+      "id": "4111ae04-ef66-4746-a9cd-668c1b0e4177",
       "name": "Claim one ready reel",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        1456,
-        1984
+        848,
+        1312
       ],
       "credentials": {
         "sshPassword": {
@@ -331,14 +333,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||j.ok===false)throw Error(j.error||'Production helper failed');return [{json:j}];"
       },
-      "id": "49154d0d-f5b7-448d-a7e3-5f438ca55abc",
+      "id": "fd0e9e33-9ae5-454b-9553-35e0fcd3512a",
       "name": "Read publication action",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        1744,
-        1984
+        1136,
+        1312
       ]
     },
     {
@@ -366,43 +368,44 @@
         },
         "options": {}
       },
-      "id": "10f20905-e52c-4f5a-b461-eb44f699da02",
+      "id": "5ee20ec1-f9ec-4978-9825-5833f1c519a8",
       "name": "Publication completed or waiting?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "retryOnFail": false,
       "position": [
-        2032,
-        1984
+        1424,
+        1312
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{json:{...$json,note:$json.instagram?.state==='published'?'Instagram receipt verified. Other selected channels retain their own status.':$json.state==='instagram_skipped'?'Instagram was not selected.':'Inspect the per-channel states; this outcome is not proof that a post was published.'}}];"
       },
-      "id": "704d4b83-bef7-45fa-a611-3cd4aa88b3aa",
+      "id": "48ce992f-1983-4136-9d19-64bf1ebfd251",
       "name": "Publication receipt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        3760,
-        1984
+        1712,
+        1296
       ]
     },
     {
       "parameters": {
         "amount": "={{ Math.max(1, Number($json.action.delaySeconds)||1) }}"
       },
-      "id": "54489d0c-fd5f-4afe-b798-93ab36f24d1a",
+      "id": "334c0aa2-d8ed-4447-826d-9c61844a68e5",
       "name": "Wait for Instagram processing",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "retryOnFail": false,
       "position": [
-        2320,
-        2208
-      ]
+        1712,
+        1536
+      ],
+      "webhookId": "9ad74c7a-889b-4e0a-ae40-7f6fac2b001a"
     },
     {
       "parameters": {
@@ -415,14 +418,14 @@
           "queryParametersJson": "={{ JSON.stringify($json.action.query) }}"
         }
       },
-      "id": "31c7ca6e-2b28-4dde-8f60-d509ce17b7bf",
+      "id": "379f54e7-bb9e-48e7-8afc-4ec93b2ee8b3",
       "name": "Instagram with official OAuth",
       "type": "n8n-nodes-base.facebookGraphApi",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2608,
-        2208
+        2000,
+        1536
       ],
       "credentials": {
         "facebookGraphApiOAuth2Api": {
@@ -436,28 +439,28 @@
       "parameters": {
         "jsCode": "const previous=$('Wait for Instagram processing').item.json;function clean(v){const out={};for(const k of ['id','username','caption','permalink','timestamp','media_product_type','status_code','status','quota_usage'])if(v?.[k]!==undefined)out[k]=v[k];if(Array.isArray(v?.data))out.data=v.data.map(clean);if(v?.config)out.config={quota_total:v.config.quota_total};if(v?.error)out.error=typeof v.error==='string'?{message:v.error.slice(0,500)}:{code:v.error.code,message:String(v.error.message||'Meta request failed').slice(0,500),type:v.error.type,is_transient:v.error.is_transient===true};return out;}return [{json:{payload:Buffer.from(JSON.stringify({id:previous.id,executionId:String($execution.id),stepId:previous.action.stepId,response:clean($json)})).toString('base64url')}}];"
       },
-      "id": "a41d1e6d-0cc4-431e-96cb-f76e4c36b6a6",
+      "id": "2399c2bb-29cb-42e3-beb8-da1a312e5975",
       "name": "Validate the Meta response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        2896,
-        2208
+        2288,
+        1536
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/production.py record \" + $json.payload }}"
       },
-      "id": "6ff34ac1-3cf4-4313-8b7e-2e523bbb1216",
+      "id": "a3989a53-dd30-4374-a55d-7cb9533b178c",
       "name": "Commit the Instagram result",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        3184,
-        2208
+        2576,
+        1536
       ],
       "credentials": {
         "sshPassword": {
@@ -470,14 +473,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||j.ok===false)throw Error(j.error||'Production helper failed');return [{json:j}];"
       },
-      "id": "ecc357c6-4028-4cf5-973e-dc8e9b66c260",
+      "id": "5980d7b4-8083-4086-91bd-8420b1dac37d",
       "name": "Read committed publication",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        3472,
-        2208
+        2864,
+        1536
       ]
     },
     {
@@ -489,42 +492,43 @@
           "binaryPropertyName": "data"
         }
       },
-      "id": "ead2f572-120e-4265-ab60-a3f07504ca87",
+      "id": "06852e20-c76d-4802-af86-33b6d4972c35",
       "name": "Receive a rendered production video",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "retryOnFail": false,
       "position": [
-        880,
-        1472
-      ]
+        288,
+        864
+      ],
+      "webhookId": "4e87b994-c1e4-4158-b18f-89515d6c37d3"
     },
     {
       "parameters": {
         "jsCode": "const envelope=$json.headers?.['x-local-video-envelope'];if(typeof envelope!=='string'||!/^[A-Za-z0-9_-]{1,10000}$/.test(envelope)||!$binary?.data)throw Error('A signed rendered video is required');return [{json:{payload:envelope}}];"
       },
-      "id": "1bfc8ba5-630f-4e69-909d-543d2bea656e",
+      "id": "b81b1bab-568c-4529-9539-dcd3939bdf2d",
       "name": "Validate the upload envelope",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        1168,
-        1472
+        576,
+        864
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/production.py authorize-upload \" + $json.payload }}"
       },
-      "id": "2b21adf2-84f9-4d52-9a92-67b611b5873b",
+      "id": "974b9db0-f9e1-4d6f-b6e8-4455056cb592",
       "name": "Authorize the production upload",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        1456,
-        1472
+        864,
+        864
       ],
       "credentials": {
         "sshPassword": {
@@ -537,14 +541,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||!j.ok||!/^[a-f0-9]{32}-[a-f0-9]{24}\\.part$/.test(j.fileName||''))throw Error(j.error||'Upload not authorized');return [{json:j,binary:$('Receive a rendered production video').first().binary}];"
       },
-      "id": "c88f0bb8-eab5-483a-8b13-b5055c552243",
+      "id": "105c13f9-1304-4504-8277-1feb64f7b8e1",
       "name": "Restore the authorized video",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        1744,
-        1472
+        1152,
+        864
       ]
     },
     {
@@ -555,14 +559,14 @@
           "fileName": "={{ $json.fileName }}"
         }
       },
-      "id": "7f5e3e41-6ec7-4ed0-b3b6-f2b10e637502",
+      "id": "f7f13214-50d0-47bc-9372-ac001fb3fb0c",
       "name": "Store only the authorized MP4",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2032,
-        1472
+        1440,
+        864
       ],
       "credentials": {
         "sshPassword": {
@@ -575,14 +579,14 @@
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/production.py finish-upload \" + $('Restore the authorized video').first().json.id + \" \" + $('Restore the authorized video').first().json.nonce }}"
       },
-      "id": "ce605b69-b662-4940-bfc6-f6d0e5071975",
+      "id": "90000b3c-9c06-43a6-bdda-5254e3279bbd",
       "name": "Verify the uploaded bytes",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2320,
-        1472
+        1728,
+        864
       ],
       "credentials": {
         "sshPassword": {
@@ -595,14 +599,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||j.ok===false)throw Error(j.error||'Production helper failed');return [{json:j}];"
       },
-      "id": "9ad386ea-bbda-41a6-9bfb-58ad661cd2cc",
+      "id": "45c8d2c2-68c2-43a2-825f-2105d99fcb37",
       "name": "Read upload receipt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        2608,
-        1472
+        2016,
+        864
       ]
     },
     {
@@ -611,14 +615,14 @@
         "responseBody": "={{ $json }}",
         "options": {}
       },
-      "id": "4d5f1d27-d951-461d-a935-2f160388b967",
+      "id": "9ed9da2b-2d7f-409f-a09e-8ebbea22b8b9",
       "name": "Confirm upload to the PC",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "retryOnFail": false,
       "position": [
-        2896,
-        1472
+        2304,
+        864
       ]
     },
     {
@@ -627,42 +631,43 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "f556b201-35f0-4642-96ee-773381773724",
+      "id": "0690afaa-fe29-43e4-ab4a-b5cfc75c6824",
       "name": "Instagram fetches signed video",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "retryOnFail": false,
       "position": [
-        3216,
-        1472
-      ]
+        2624,
+        864
+      ],
+      "webhookId": "5ee19e8d-aa0c-4779-8c76-7531af6dbe6a"
     },
     {
       "parameters": {
         "jsCode": "const q=$json.query||{};if(!/^[a-f0-9]{32}$/.test(q.id||'')||!/^[a-f0-9]{64}$/.test(q.sig||'')||!/^\\d{10}$/.test(String(q.expires||'')))throw Error('Invalid media link');return [{json:{payload:Buffer.from(JSON.stringify({id:q.id,sig:q.sig,expires:String(q.expires)})).toString('base64url')}}];"
       },
-      "id": "79a674ef-0dbb-4c2e-a250-eb15373a611d",
+      "id": "b9a81cff-9567-4b5b-abb8-be042b62b888",
       "name": "Validate the expiring video link",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        3504,
-        1472
+        2912,
+        864
       ]
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/production.py media \" + $json.payload }}"
       },
-      "id": "850cff52-1d0c-4cf3-b5fe-63eb26454359",
+      "id": "4e010a96-a0b7-483e-97e1-3edf8e5dfb40",
       "name": "Authorize this media download",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        3792,
-        1472
+        3200,
+        864
       ],
       "credentials": {
         "sshPassword": {
@@ -675,14 +680,14 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||!j.ok||!new RegExp(\"^/var/lib/local\\\\-video\\\\-production/media/[a-f0-9]{32}/reel\\\\.mp4$\").test(j.path||''))throw Error(j.error||'Media unavailable');return [{json:j}];"
       },
-      "id": "ac4211a9-fe38-4ec4-8022-90dee1b7d165",
+      "id": "8da91d9d-5a6d-4e49-9f68-5d55c7977af9",
       "name": "Read the authorized media path",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        4080,
-        1472
+        3488,
+        864
       ]
     },
     {
@@ -694,14 +699,14 @@
           "fileName": "reel.mp4"
         }
       },
-      "id": "8fe25907-7e8d-46c0-934f-c20b36ae6c8c",
+      "id": "23f930e7-9312-439d-ad8a-4ed1907396a7",
       "name": "Read the signed video bytes",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        4368,
-        1472
+        3776,
+        864
       ],
       "credentials": {
         "sshPassword": {
@@ -733,126 +738,125 @@
           }
         }
       },
-      "id": "e2175afc-6642-43f7-9a26-7a33f32ebbf4",
+      "id": "8765110b-ace9-4e58-bbaf-99188359d079",
       "name": "Deliver the authorized video",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "retryOnFail": false,
       "position": [
-        4656,
-        1472
+        4064,
+        864
       ]
     },
     {
       "parameters": {
         "content": "# Local video production and approval\n\n### How it works\nCreate narrated vertical videos on your own rendering computer, review the exact MP4, then deliver approved drafts to Instagram Reels or YouTube. The manual branch queues examples; the daily branch only reports approved drafts. Signed webhooks exchange worker jobs, accept rendered files and serve authorized media. Durable channel receipts support recovery.\n\n### Setup\n1. Install the [V1 backend and worker](https://github.com/paoloronco/n8n-templates/blob/main/workflows/social/video-production/V1/runtime/README.md): Python 3.10+, Node.js 22+, FFmpeg/ffprobe and the offline speech model. Importing JSON does not install these components.\n2. Select SSH, Meta and YouTube credentials. Configure account/channel IDs, HTTPS webhook URLs, helper paths and the shared signing secret in the matching runtime configuration.\n3. Keep the workflow and backend publishing gate inactive. At http://127.0.0.1:3850/, create a YouTube-only private test, watch and listen to the complete file, then approve it.\n4. Verify the private result before enabling delivery. Instagram tests publish to the selected account. Match backend publishing hours with the n8n schedules in Europe/Rome.\n\n### Customization\nChoose narration, layout, images, caption, channels and hours. Recover incomplete stages from the gallery; reconcile uncertain uploads before retrying.\n\n[Configuration and recovery](https://github.com/paoloronco/n8n-templates/blob/main/workflows/social/video-production/V1/documentation.md)",
         "height": 544,
-        "width": 736,
-        "color": 1
+        "width": 736
       },
-      "id": "b1bc111b-4bc9-41f4-95cb-63ea87c0be77",
+      "id": "223d343a-eccf-4351-9c19-1d341acca683",
       "name": "[TPA] 00 Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        0
+        -592,
+        -208
       ]
     },
     {
       "parameters": {
         "content": "## 1. Create drafts and review locally\n\nEach manual execution queues four new briefs. Poll their existing job IDs until the worker finishes, then inspect the MP4 in the local gallery. Repeating the trigger creates another batch; it does not resume the previous one.",
-        "height": 672,
+        "height": 416,
         "width": 2848,
         "color": 7
       },
-      "id": "32087851-0ccf-4277-b5c9-2f6d101fe611",
+      "id": "ac665517-2e72-4cef-9074-e02a641920b8",
       "name": "[TPA] 01 Queue manual drafts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        0
+        208,
+        -192
       ]
     },
     {
       "parameters": {
         "content": "## 2. Exchange signed worker jobs\n\nPoint the worker bridge URL at this HTTPS webhook. The backend checks signature, expiry, nonce and lease before claiming or completing a durable job; rejected envelopes return an explicit failure receipt.",
-        "height": 448,
+        "height": 368,
         "width": 1408,
         "color": 7
       },
-      "id": "18f8572d-c6d5-4a41-a1c0-5d49f6859030",
+      "id": "a8190100-a3f7-4c9c-8bee-aa9d8a086bdd",
       "name": "[TPA] 03 Signed worker bridge",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        736
+        208,
+        272
       ]
     },
     {
       "parameters": {
         "content": "## 3. Inspect the approved queue\n\nThe 09:00 Europe/Rome schedule reports up to five approved, ready drafts. It does not create, render or approve content. Delivery uses the separate publishing slots; an empty or ineligible queue is a no-op.",
-        "height": 448,
+        "height": 368,
         "width": 1376,
         "color": 7
       },
-      "id": "c93b48a8-02f4-43f3-b48b-d3a9522793cc",
+      "id": "0af4193c-6a8a-425c-b9d1-bf1fbfd8d18d",
       "name": "[TPA] 04 Daily production batch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2272,
-        736
+        1648,
+        272
       ]
     },
     {
       "parameters": {
         "content": "## 6. Claim a due slot and deliver Instagram\n\nClaim one eligible approved video at the configured hours. The lower lane performs Meta actions and saves receipts before rechecking state. YouTube-only private tests skip Instagram; reconcile uncertain writes before repeating provider operations.",
         "height": 672,
-        "width": 3424,
+        "width": 2944,
         "color": 7
       },
-      "id": "bb366028-8a76-49e7-a6bc-c92761de7f6e",
+      "id": "9bf91f4e-86e8-4042-9105-dbd3e0694c9d",
       "name": "[TPA] 05 Instagram time slots",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        1760
+        192,
+        1168
       ]
     },
     {
       "parameters": {
         "content": "## 4. Receive the original rendered MP4\n\nConfigure the worker upload URL for this webhook. Authorization binds the signed job and lease to the file before storage. The backend checks the hash and decodes video and audio; a successful upload does not approve publishing.",
-        "height": 448,
+        "height": 400,
         "width": 2272,
         "color": 7
       },
-      "id": "032b7c32-907f-4a89-bc44-2fc436b59a22",
+      "id": "60958a5f-4ce8-423c-a17a-01de3969b4a9",
       "name": "[TPA] 06 Authorized upload",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        1248
+        208,
+        688
       ]
     },
     {
       "parameters": {
         "content": "## 5. Serve only authorized original media\n\nInstagram retrieves the approved MP4 through an expiring signed URL. The backend validates the capability and returns its allowed file path; n8n serves those original bytes with no-store headers. Keep the public HTTPS media URL reachable by Meta.",
-        "height": 448,
+        "height": 400,
         "width": 1696,
         "color": 7
       },
-      "id": "cf113bfd-aa4c-448b-b240-30098e024bd9",
+      "id": "87d6b067-dda1-483d-8368-a17667b5fc49",
       "name": "[TPA] 07 Expiring media delivery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3136,
-        1248
+        2544,
+        688
       ]
     },
     {
@@ -877,14 +881,14 @@
           "timeout": 60000
         }
       },
-      "id": "11a848b3-7ab1-4f43-acb5-8e58e69e6dc0",
+      "id": "a59d29ad-82c1-478e-b500-9e99532c2a9f",
       "name": "Check YouTube channel",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "retryOnFail": false,
       "position": [
-        880,
-        2720
+        3264,
+        1424
       ],
       "credentials": {
         "youTubeOAuth2Api": {
@@ -897,14 +901,14 @@
       "parameters": {
         "command": "={{ (() => { if ($json.items?.length !== 1 || $json.items[0].id !== \"REPLACE_WITH_YOUTUBE_CHANNEL_ID\") throw new Error('The connected YouTube channel differs from the configured target');const publication=$('Publication receipt').first().json;const media=publication.youtubePrepared;if(publication.approved!==true||publication.targets?.youtube!==true||!media||media.jobId!==publication.id)throw new Error('The exact video and YouTube target must be approved');return 'python3 /opt/local-video-production/youtube.py claim-prepared '+JSON.stringify({...media,executionId:String($execution.id)}).base64Encode();})() }}"
       },
-      "id": "ff36fd3b-ff37-4364-9fd2-72518e177880",
+      "id": "a5931a27-7e58-4351-8b59-80cc9aa42541",
       "name": "Prepare YouTube media and claim",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        1168,
-        2720
+        3552,
+        1424
       ],
       "credentials": {
         "sshPassword": {
@@ -917,14 +921,14 @@
       "parameters": {
         "jsCode": "if ($json.code !== 0) throw new Error($json.stderr || 'YouTube local operation failed');\nreturn [{json:JSON.parse($json.stdout)}];"
       },
-      "id": "c0626473-bb82-4f79-9ca2-de4616df401a",
+      "id": "ce9e12f0-3f8a-4e7e-af4b-05b3231d2e96",
       "name": "Read YouTube preparation",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        1456,
-        2720
+        3840,
+        1424
       ]
     },
     {
@@ -952,14 +956,14 @@
         },
         "options": {}
       },
-      "id": "60bdfd84-415c-4d31-afde-3cfc3c1e076c",
+      "id": "7f5d851e-dd81-4286-89e2-a70aa02eecea",
       "name": "YouTube video delivery?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "retryOnFail": false,
       "position": [
-        1744,
-        2720
+        4128,
+        1424
       ]
     },
     {
@@ -987,14 +991,14 @@
         },
         "options": {}
       },
-      "id": "335e3fdd-d8f5-4cd2-9af7-677049146f1a",
+      "id": "38f041b7-4001-4cc9-93a8-a59e59af846e",
       "name": "New YouTube upload?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "retryOnFail": false,
       "position": [
-        2032,
-        2720
+        4416,
+        1408
       ]
     },
     {
@@ -1006,14 +1010,14 @@
           "fileName": "short-video.mp4"
         }
       },
-      "id": "d29113c7-badd-485c-9ee4-72ad3ecee825",
+      "id": "173a711e-a770-4782-aa5d-024edacf7544",
       "name": "Read original YouTube video",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2320,
-        2720
+        4928,
+        1360
       ],
       "credentials": {
         "sshPassword": {
@@ -1039,14 +1043,14 @@
           "tags": "Shorts,Video"
         }
       },
-      "id": "c74157db-6080-4168-9b89-94f0e7978729",
+      "id": "9d76c333-9a95-48b3-9025-163a78ad813e",
       "name": "Upload YouTube Short",
       "type": "n8n-nodes-base.youTube",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2608,
-        2720
+        5136,
+        1360
       ],
       "credentials": {
         "youTubeOAuth2Api": {
@@ -1060,14 +1064,14 @@
       "parameters": {
         "command": "={{ 'python3 /opt/local-video-production/youtube.py record '+JSON.stringify({...$('Read YouTube preparation').first().json,executionId:String($execution.id),videoId:$json.uploadId||$json.id||null}).base64Encode() }}"
       },
-      "id": "b5ed3049-679f-4ae5-8997-05db2eda7b9c",
+      "id": "0251c4e0-a6fa-443a-b2fd-fdfff68285c2",
       "name": "Persist YouTube video ID",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2896,
-        2720
+        5360,
+        1360
       ],
       "credentials": {
         "sshPassword": {
@@ -1080,14 +1084,14 @@
       "parameters": {
         "jsCode": "const value=$input.first().json;let result;try{result=value.code!==undefined?JSON.parse(value.stdout||'{}'):value;}catch{result={ok:false,error:'Cannot parse the durable YouTube receipt'};}return [{json:{...$('Read YouTube preparation').first().json,...result,executionId:String($execution.id),...(value.code!==undefined&&value.code!==0||result.ok===false?{verificationError:result.error||value.stderr||'Cannot persist YouTube ID'}:{})}}];"
       },
-      "id": "2a800af5-81c0-4c60-9c1b-7e0ab49f17d4",
+      "id": "e699daf4-ce94-48b2-9038-68173b8ff9c6",
       "name": "YouTube publication context",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        3184,
-        2944
+        5584,
+        1648
       ]
     },
     {
@@ -1112,7 +1116,7 @@
           "timeout": 60000
         }
       },
-      "id": "b5e604d4-8cf6-4cdf-84e9-9531913d148a",
+      "id": "6ceff13b-5448-425e-87f5-cf878155c33e",
       "name": "Verify YouTube processing",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1120,8 +1124,8 @@
       "maxTries": 3,
       "waitBetweenTries": 2000,
       "position": [
-        3792,
-        2720
+        6144,
+        1376
       ],
       "credentials": {
         "youTubeOAuth2Api": {
@@ -1135,14 +1139,14 @@
       "parameters": {
         "jsCode": "const context=$('YouTube publication context').first().json;try{const video=$json.items?.[0];if(!video||video.id!==context.videoId||video.snippet?.channelId!==context.channelId)throw Error($json.error?.message||$json.error||'YouTube video/channel mismatch; retain its recorded ID');if(['failed','rejected','deleted'].includes(video.status?.uploadStatus)||['failed','terminated'].includes(video.processingDetails?.processingStatus)&&video.status?.uploadStatus!=='processed')throw Error('YouTube processing failed');const file=video.fileDetails,stream=file?.videoStreams?.[0],detailsReady=video.processingDetails?.fileDetailsAvailability==='available';if(detailsReady&&!file?.audioStreams?.some(a=>a.channelCount>0))throw Error('YouTube received no audio stream');if(stream&&(!Number.isFinite(Number(file.durationMs))||Number(file.durationMs)<3000||Number(file.durationMs)>60000||stream.widthPixels!==context.media.width||stream.heightPixels!==context.media.height))throw Error('YouTube file differs from the approved vertical video');const verified=Boolean(detailsReady&&stream&&file.audioStreams?.some(a=>a.channelCount>0));const processed=video.status?.uploadStatus==='processed'&&verified;const expected=context.privateTest===true?'private':'public';if(processed&&video.status.privacyStatus!==expected)throw Error('YouTube visibility differs from the approved target');if(!processed&&$runIndex>=20)throw Error('YouTube processing timeout; resume the recorded video ID');return [{json:{...context,uploadStatus:video.status?.uploadStatus,privacyStatus:video.status?.privacyStatus,processed,youtubeAudioVerified:verified,shortsEligible:verified}}];}catch(error){return [{json:{...context,processed:false,verificationError:String(error.message).slice(0,500)}}];}"
       },
-      "id": "b0c11b79-6559-4fb2-b419-5c989d084ec3",
+      "id": "975baf4a-2c09-4631-8e03-0b6383ce425a",
       "name": "Validate YouTube video and audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        4080,
-        2720
+        6400,
+        1376
       ]
     },
     {
@@ -1170,42 +1174,43 @@
         },
         "options": {}
       },
-      "id": "1712d764-ae24-414d-b077-1db9482c4252",
+      "id": "72fb2425-da25-4520-bd73-fb4b1761b03d",
       "name": "YouTube ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "retryOnFail": false,
       "position": [
-        4656,
-        2720
+        6992,
+        1392
       ]
     },
     {
       "parameters": {
         "amount": 30
       },
-      "id": "281af84c-8b77-460f-adbf-9407ad443d89",
+      "id": "c955542b-b9b3-4c0b-9330-7a85b1eb7e52",
       "name": "Wait for YouTube",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "retryOnFail": false,
       "position": [
-        4656,
-        2944
-      ]
+        7280,
+        1552
+      ],
+      "webhookId": "0053b775-2fe2-416a-90f5-f1a510ad6eef"
     },
     {
       "parameters": {
         "command": "={{ \"python3 /opt/local-video-production/youtube.py finalize \" + JSON.stringify($json).base64Encode() }}"
       },
-      "id": "c89c1b00-042a-4795-8d8f-c74bd6f23d5d",
+      "id": "139d27f9-9b3c-40c2-b4e7-b759677fbda9",
       "name": "Store YouTube publication receipt",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        4944,
-        2720
+        7280,
+        1376
       ],
       "credentials": {
         "sshPassword": {
@@ -1218,14 +1223,14 @@
       "parameters": {
         "jsCode": "if ($json.code !== 0) throw new Error($json.stderr || 'YouTube local operation failed');\nreturn [{json:JSON.parse($json.stdout)}];"
       },
-      "id": "e1e826fe-f505-4c70-8ce6-cd21b6f38e39",
+      "id": "554c7bd8-3e0b-4c54-84fc-d02bb9efecac",
       "name": "YouTube publication receipt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        5232,
-        2720
+        7568,
+        1376
       ]
     },
     {
@@ -1253,28 +1258,28 @@
         },
         "options": {}
       },
-      "id": "55f31acc-6db5-4340-9edf-27ee28dc6d4c",
+      "id": "0378a7dc-1663-432c-8682-ed49b4417ce1",
       "name": "Local Instagram verified?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "retryOnFail": false,
       "position": [
-        4048,
-        1984
+        2000,
+        1296
       ]
     },
     {
       "parameters": {
         "jsCode": "if($json.kind!=='reel'||$json.media?.fullDecode!==true||$json.media?.audioAudible!==true)throw Error('A verified local MP4 is required');return [{json:{...$json,published:false,message:'The local MP4 passed decoding and audio measurements. This dry-run performed no YouTube upload.'}}];"
       },
-      "id": "101d7dc7-5fa3-4cf0-b41b-f56dd1ac9eda",
+      "id": "d8643d71-3586-47e1-95da-f892e83d6b8e",
       "name": "YouTube dry-run",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "retryOnFail": false,
       "position": [
-        2032,
-        2944
+        4416,
+        1648
       ]
     },
     {
@@ -1302,13 +1307,13 @@
         },
         "options": {}
       },
-      "id": "938f3ef5-000b-46b9-9507-5ea198948750",
+      "id": "ca529e38-2526-4f41-b395-95a7bb8e4e6f",
       "name": "Recorded YouTube ID?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3504,
-        2720
+        5856,
+        1392
       ]
     },
     {
@@ -1336,26 +1341,26 @@
         },
         "options": {}
       },
-      "id": "87afbe9f-91d4-42ea-8849-598e5f0e1fab",
+      "id": "ca3cc914-14b7-4bde-b304-066fe2824418",
       "name": "YouTube verification failed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4368,
-        2720
+        6672,
+        1376
       ]
     },
     {
       "parameters": {
         "command": "={{ 'python3 /opt/local-video-production/youtube.py failure '+JSON.stringify({...$json,executionId:String($execution.id)}).base64Encode() }}"
       },
-      "id": "65d47ea2-4d74-4157-bf55-1cfb6e32cc16",
+      "id": "35f2e1ae-f6e9-44f8-9ae7-2d07d254546b",
       "name": "Record YouTube recovery state",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
-        3504,
-        3456
+        5840,
+        2080
       ],
       "credentials": {
         "sshPassword": {
@@ -1368,13 +1373,13 @@
       "parameters": {
         "jsCode": "const j=JSON.parse($json.stdout||'{}');if($json.code!==0||j.ok!==true)throw Error(j.error||'Cannot persist recovery state');return [{json:j}];"
       },
-      "id": "4ad8369a-d7c8-4995-aaa2-38013dbd7779",
+      "id": "0ec26173-c203-46b7-bd17-7bf988bf2355",
       "name": "Per-channel recovery receipt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3792,
-        3456
+        6128,
+        2080
       ]
     },
     {
@@ -1384,13 +1389,13 @@
         "width": 1088,
         "color": 7
       },
-      "id": "1376768e-3783-4474-b577-09154dd08131",
+      "id": "82c33471-82fd-43fe-9433-d5f8a8b29b2b",
       "name": "[V2] Durable YouTube errors",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3424,
-        3232
+        5760,
+        1856
       ]
     },
     {
@@ -1404,28 +1409,28 @@
           ]
         }
       },
-      "id": "7cf2c04d-c033-4c91-9b4a-31770dfba6d3",
+      "id": "6ef8b42a-3db5-4f47-810e-6a28ca64eae8",
       "name": "Check approved drafts daily",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "retryOnFail": false,
       "position": [
-        2352,
-        960
+        1728,
+        416
       ]
     },
     {
       "parameters": {
         "command": "python3 /opt/local-video-production/production.py batch"
       },
-      "id": "827a2515-dcec-4141-8002-64568f15776d",
+      "id": "9acf56ce-5cd9-4643-ac04-db1f5479499c",
       "name": "Read the approved draft queue",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "retryOnFail": false,
       "position": [
-        2640,
-        960
+        2016,
+        416
       ],
       "credentials": {
         "sshPassword": {
@@ -1437,17 +1442,17 @@
     {
       "parameters": {
         "content": "## Inspect the backend\n\nRun this standalone SSH diagnostic after configuring the helper host and paths. It reports queue counts, worker heartbeat and disk space. Use the result to investigate stalled jobs before retrying a render or delivery.",
-        "height": 448,
+        "height": 336,
         "width": 736,
         "color": 7
       },
-      "id": "9381aa5a-1e0b-44e9-a2a1-e1ac6d26b972",
+      "id": "bd671610-9ada-42a3-89ae-e3055acafb11",
       "name": "Local runtime diagnostic",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        608
+        -592,
+        400
       ]
     },
     {
@@ -1457,13 +1462,13 @@
         "width": 2560,
         "color": 7
       },
-      "id": "3c823575-bc54-4684-8b1d-43cb98fafc5b",
+      "id": "ec70910b-04a7-40ef-8fde-1b3ca5363713",
       "name": "YouTube upload and durable ID",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        2496
+        3168,
+        1168
       ]
     },
     {
@@ -1473,16 +1478,17 @@
         "width": 2272,
         "color": 7
       },
-      "id": "64512f68-872c-45dc-921a-e9ad91860b66",
+      "id": "e80956bd-2415-4666-b3c9-4c6a53784e52",
       "name": "YouTube verification and receipt",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3424,
-        2496
+        5760,
+        1168
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Create four private drafts": {
       "main": [
@@ -2150,16 +2156,11 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "timeSavedMode": "fixed",
-    "timezone": "Europe/Rome",
-    "saveDataSuccessExecution": "all",
-    "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": 3600,
-    "availableInMCP": false
+    "binaryMode": "separate"
   },
-  "active": false,
-  "pinData": {}
+  "nodeGroups": [],
+  "tags": []
 }

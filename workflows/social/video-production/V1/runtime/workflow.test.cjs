@@ -15,7 +15,8 @@ test('all code compiles and graph targets exist',()=>{
     assert.equal(c.id,null,'Credential placeholders must not bind an account');
     assert.match(c.name,/^Select your /);
   }
-  assert.equal(w.active,false);assert.equal(w.settings.timezone,'Europe/Rome');
+  assert.equal(w.active,false);
+  if(w.settings.timezone)assert.doesNotThrow(()=>new Intl.DateTimeFormat('en-US',{timeZone:w.settings.timezone}));
   assert.ok(w.nodes.every(n=>!n.credentials||Object.values(n.credentials).every(c=>c.id===null)));
 });
 
@@ -26,7 +27,9 @@ test('runtime example endpoints and publishing hours match the imported workflow
     assert.equal(url.split('/webhook/')[1],nodes.get(name).parameters.path);
   }
   assert.equal(backend.enabled,false);
-  assert.equal(backend.timezone,w.settings.timezone);
+  // An omitted workflow timezone inherits the importing n8n instance. Setup
+  // requires choosing the same timezone in n8n and the companion backend.
+  if(w.settings.timezone)assert.equal(backend.timezone,w.settings.timezone);
   assert.equal(nodes.get('One reel at each time slot').parameters.rule.interval[0].expression,`0 ${backend.hours.join(',')} * * *`);
 });
 

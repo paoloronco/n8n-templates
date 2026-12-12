@@ -1,5 +1,13 @@
 # Changes
 
+## V4.1 — reviewed canvas revision
+
+- Incorporate the owner's final canvas positions without changing the engine or connection graph.
+- Separate API dispatch, attachment verification, reporting and failure recovery into readable lanes.
+- Retain the owner's six notes, colors and geometry, with a 235-word overview and concise section descriptions.
+- Remove SMTP credential associations, local webhook IDs and workflow/version/instance metadata from the public export.
+- Keep the existing canonical file and Creator Portal submission #22936.
+
 ## V4.1 — conditional updates and English documentation
 
 - Port the current production engine into the reviewed template canvas.

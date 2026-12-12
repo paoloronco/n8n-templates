@@ -31,7 +31,7 @@ Requests are paced and retries are bounded. Uncertain creations and appends are 
 
 ## Customization
 
-- Adjust the hourly schedule, initially minute 37 in `Europe/Rome`, and the 45-minute run budget.
+- Adjust the hourly schedule, initially minute 37, the workflow time zone and the 45-minute run budget.
 - Keep `includeInactive` true. Adjust `includeArchived`, `includeWorkflowIds` and `excludeWorkflowIds` to define the source scope. Names beginning `Temporary -` are excluded as maintenance workflows.
 - Keep Notion requests at least 0.35 seconds apart; the distribution default is one second. Increase pacing for a workspace that needs fewer requests.
 - Use `forceFullVerification` for an immediate attachment audit. Successful production executions persist the verification cache; manual editor executions do not persist workflow static data and can repeat checks.
@@ -41,10 +41,10 @@ Requests are paced and retries are bounded. Uncertain creations and appends are 
 
 ## Requirements
 
-- n8n with its public API and native HTTP Request, Code, Merge, Wait and Extract from File nodes. No community nodes, AI API or separate setup workflow are required.
+- n8n with its public API and native HTTP Request, Code, Merge, Wait and schedule nodes. No community nodes, AI API or separate setup workflow are required.
 - A supported binary-data backend and enough capacity for export files and verification state. The workflow requests separate binary storage; configure a backend supported by the deployment mode.
 - Notion API version `2026-03-11`, including data sources and file uploads, and sufficient upload allowance.
-- SMTP only when optional email notifications are enabled. Execution logging is disabled in the distribution; enable it temporarily in a private test copy when inspecting a run.
+- SMTP only when optional email notifications are enabled. Review execution logging in the importing instance; enable it temporarily in a private test copy when inspecting a run.
 
 The catalog creates or checks these columns:
 

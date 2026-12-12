@@ -1,57 +1,88 @@
-# Newsletter Campaigns and Consent Sync
+# Setup inside n8n
 
-Two configurable n8n template drafts for a newsletter system using Notion, SMTP and a canonical consent service.
+Tested with n8n 3.5.6 and its bundled Notion v3 nodes. No local worker, command-line tool, community node or custom API server is needed.
 
-- **Newsletter Campaigns** selects campaign and lifecycle messages, applies consent and frequency limits, previews audiences, requires human chat approval for subscriber sends, reserves deliveries, sends through SMTP and records confirmed results. Optional AI drafting produces English, Italian, French, Spanish, Portuguese and German copy for review.
-- **Newsletter Consent Sync** projects authenticated account events and Firestore profiles into Notion, processes unsubscribe requests, handles account erasure, optional Resend suppression events and permanent delivery failures from two IMAP mailboxes.
+## 1. Import inactive workflows
 
-## Status and dependencies
+Create two empty workflows and import the Campaigns and Consent Sync JSON files. Importing into a populated canvas appends nodes, so use empty canvases. Keep both unpublished/inactive during setup.
 
-These are importable, inactive preparation drafts. Example domains, database IDs and a Firestore project are deliberately unconfigured. Credentials, source workflow identities, execution data and the owner's error-handler workflow are excluded. All individual nodes are enabled; importing the files does not activate their triggers.
+## 2. Configure Notion and one central object
 
-The **canonical consent API is a required external dependency**. This package describes its contract in [API-CONTRACT.md](API-CONTRACT.md); it does not include or deploy that backend. Configuring a URL alone does not implement the API. A matching backend must check current consent, issue stable public unsubscribe capabilities and revoke consent transactionally. Notion is a projection and delivery ledger; it does not replace those checks.
+Create a dedicated empty Notion parent page and connect your existing Notion integration to that page. Give the integration read, insert and update capabilities. Select that credential in every Notion node and in HTTP Request nodes using `Notion API` authentication. Do not copy integration tokens into Code or Edit Fields nodes.
 
-Other requirements:
+Open `Workflow configuration` in Consent Sync. Its `config` field is an Object in Fixed mode containing editable JSON. Set `notion_parent_page_id`, branding and sender fields. `config.example.json` contains the same object. Set `sender_email` to an address authorized by your SMTP provider and `reply_to` to your monitored reply address; Campaigns uses these values directly and rejects the shipped example.com sender. Open `Newsletter unsubscribe`, copy its HTTPS production URL and set `public_unsubscribe_url` to that exact URL. The workflow path is `newsletter-unsubscribe-v2`. The initializer validates the configured URL without activating the webhook.
 
-- An n8n installation supporting the node types and versions in the workflow JSON, including the LangChain chat/structured-output nodes used by the campaigns workflow.
-- Six Notion data sources with the exact property labels/types in [NOTION-SETUP.md](NOTION-SETUP.md). The existing Italian property labels are retained so schema and code remain consistent.
-- A Firestore service account with read access to the configured users, pages and workspaces collections. Field requirements are in [FIRESTORE-MAPPING.md](FIRESTORE-MAPPING.md).
-- SMTP credentials for the configured sender; IMAP credentials for the two delivery-report sources. One can use the same mailbox only when duplicate polling and delivery reporting have been evaluated.
-- A Header Auth credential accepted by the consent API, and a separate or intentionally shared Header Auth credential for incoming account events.
-- The `n8n-nodes-resend` community node and a Resend credential only if the optional Resend event branch is used. That branch is retained and enabled in this draft; install/configure it or deliberately remove its nodes and associated branch before activation.
-- An OpenAI credential only for AI drafts. Sending and consent logic do not require the AI branch.
+## 3. Initialize the workspace
 
-## Configure and import
+Run only `Initialize Notion workspace`. It creates or retrieves these seven databases/data sources under the dedicated parent page: Campaigns, Settings, Contacts, Deliveries, Rules, Templates and ConsentEvents. It adds missing properties, refuses incompatible existing property types or ambiguous names, then ensures a single Settings row. Its initial mode is PAUSED.
 
-1. Copy `config.example.json` to `config.json` and fill in the branding, website/CTA origins, addresses, consent API URL, public unsubscribe URL, Firestore collection names and all six Notion **data source** UUIDs.
-2. Run `python configure.py config.json --out configured`. It writes two new workflow files and updates every repeated code configuration, Notion read/write ID, SMTP address and Firestore source together. It refuses unchanged example endpoints and data source IDs. It does not add credentials or make network calls.
-3. Import the two files from `configured` into n8n and connect the credentials listed above. Keep them unpublished while completing setup. The originals in this package remain generic.
-   n8n may automatically select existing credentials during import. Review and clear any unintended association before activation or exporting a public copy.
-   Also verify the workflow settings after import: timezone Europe/Rome (or your chosen zone), execution timeout 1800 seconds for Campaigns and 900 for Consent Sync, and your intended execution-data retention policy. File import may reset these settings.
-4. Create exactly one Settings record. Begin with `Modalità = PREVIEW`, a consented test contact, one selected `Campagna di prova`, explicit caps and a valid timezone. The draft defaults to the Europe/Rome 10:00–18:00 LIVE send window; update `marketingSendWindowOpen` if another window is required.
-5. Verify the API contract against a test backend and publish only the consent workflow when its authenticated and public routes are ready. Incoming contact events use `type = newsletter_marketing_contact`, version 1.
-6. Preview a campaign, then manually run TEST for the selected consented test recipient. Scheduled TEST runs cannot send. Review SMTP receipts, opt-out behavior, event ordering, permanent bounces and Notion history before enabling LIVE.
+Open `Workspace setup result`, copy its output `config` object, and replace the `config` object in `Workflow configuration` in both workflows. The resulting source IDs are data-source IDs, not database IDs. Do not edit IDs repeatedly in downstream nodes.
 
-`config.json` must not contain API keys. Keep secrets in n8n credentials. `private_domains` lists private infrastructure hostnames that must be excluded from outgoing marketing content. The CTA allowlist is exact by HTTPS origin; add a logo CDN origin if needed.
+Use a dedicated parent to keep database names unique. The initializer preserves an existing Settings row and never changes its mode automatically. Reading child blocks uses the native node's paginated raw output.
 
-## Generic branding
+## 4. Connect delivery and optional inputs
 
-The responsive email wrapper uses the configured `brand_name`, website and CTA. Its default mark is a blue envelope rendered without remote images. [assets/newsletter-logo.svg](assets/newsletter-logo.svg) is the matching editable vector asset; [assets/newsletter-logo.png](assets/newsletter-logo.png) is its 192-pixel raster version for email clients. Host an image on an allowed HTTPS origin and set `logo_url` to replace the default mark. The generic example is visible in [email-preview.html](email-preview.html).
+Select SMTP credentials in Campaigns. Select OpenAI credentials only if using AI drafting; otherwise remove the optional AI trigger and draft branch. Chat campaign sending uses n8n's native approval flow.
 
-`archive_email` is optional and empty by default. When filled, it becomes the BCC archive recipient and is checked separately in the SMTP receipt. An unconfirmed archive copy never triggers a resend to the subscriber.
+If receiving contact updates, select a Header Auth credential in `Contact events webhook`. Keep its secret in the credential store and in the authorized producer, never in the JSON export. Producers send stable event IDs and explicit timestamps. A minimal opt-in payload is:
 
-## Operational limits
+```json
+{
+  "type": "newsletter_marketing_contact",
+  "version": 1,
+  "eventId": "signup:sample-contact:1",
+  "action": "subscribed",
+  "occurredAt": "2026-01-01T10:00:00.000Z",
+  "contact": {"id": "sample-contact", "email": "reader@example.net", "locale": "en"},
+  "consent": {"granted": true, "at": "2026-01-01T10:00:00.000Z", "source": "signup", "version": 1}
+}
+```
 
-- Run only one dispatcher for a shared delivery ledger. Notion reservations are verified writes, not atomic cross-execution locks.
-- A claimed or uncertain SMTP delivery requires reconciliation before retrying. There is no automatic resend after an ambiguous acceptance.
-- A public unsubscribe capability must be stable for the same contact/email/consent generation; otherwise the second pre-send check blocks delivery.
-- The public API unsubscribe path is used for new messages. The n8n `Newsletter unsubscribe` route remains for compatible historical token links. Its confirmation form posts to a relative URL and does not embed an instance hostname.
-- The Firestore reconciliation retains SaaS lifecycle semantics such as plan, activity and an empty page. Adjust the documented field mapping and segments for a different account model.
-- AI output remains a review draft. The model cannot approve recipients or authorize delivery.
-- Full HTML stored in Notion is operator-controlled email content. Review external links, images and all localized copy before approval.
+Supported actions are `subscribed`, `unsubscribed`, `updated`, `activity` and `deleted`. The same event ID must always represent the same event. A later opt-in requires a new consent timestamp. A deleted contact ID remains terminal; reuse a different ID for a genuinely new record.
 
-## Validation
+For bounce recovery, select credentials on the IMAP triggers for mailboxes that receive delivery-status reports. Remove unused mailbox triggers before activating. The reconciliation and pending-bounce schedules are native n8n schedules; they do not call a local worker.
 
-Local checks cover code syntax, connections, anonymization, preserved canvas geometry, URL allowlists, private-data blocking, canonical eligibility, unsubscribe validation, SMTP uncertainty, ordered consent events and both IMAP delivery-report paths. [VALIDATION.md](VALIDATION.md) records the completed local checks, actual n8n runtime smoke check and saved-draft comparison. No provider acceptance test or subscriber delivery is implied by these checks.
+## 5. Prepare one safe test campaign
 
-Before a future public release, complete the backend/provider acceptance tests and the separate template documentation/artwork and Creator Portal review process.
+Use the exact schema in `notion-schema.json`. The initializer creates the columns; populate this minimal example manually in the dedicated test workspace. Replace the email with an inbox you control and consent to receiving the test. Use an actual ISO timestamp for the opt-in. The property names below are literal, including the Italian labels.
+
+| Source | Property | Example value |
+| --- | --- | --- |
+| Contacts | ID contatto (title) | sample-contact |
+| Contacts | Email | your controlled test inbox |
+| Contacts | Lingua | en |
+| Contacts | Consenso | checked |
+| Contacts | Consenso il | explicit opt-in timestamp, e.g. 2026-01-01T10:00:00.000Z |
+| Contacts | Creato il / Aggiornato il | the corresponding ISO timestamp |
+| Contacts | Bloccato | unchecked |
+| Templates | Modello (title) | Sample newsletter |
+| Templates | Chiave modello | sample-newsletter |
+| Templates | Lingua | en |
+| Templates | Oggetto | Test newsletter |
+| Templates | HTML | `<p>A message for the test inbox.</p>` |
+| Templates | Approvato | checked |
+| Templates | Link pulsante | an HTTPS page on your allowed CTA origin |
+| Campaigns | Campagna (title) | Sample campaign |
+| Campaigns | ID campagna | sample-campaign |
+| Campaigns | Stato | draft |
+| Campaigns | Oggetto / Testo email | Test newsletter / A message for the test inbox. |
+| Campaigns | Modello | sample-newsletter |
+| Campaigns | Segmento / Lingua | all / en |
+| Campaigns | Link pulsante | the same allowed HTTPS page |
+| Campaigns | Massimo destinatari / Invii per esecuzione | 1 / 1 |
+| Settings | Campagna di prova | relation to Sample campaign, not its textual ID |
+| Settings | Destinatario test | the same controlled, consented inbox |
+
+Keep one Settings row. Leave Deliveries and ConsentEvents empty for a direct, explicitly consented test contact; the workflow creates the ledger entries. Leave Rules empty to avoid lifecycle candidates during the first test. New event-driven contacts can instead be created through the authenticated payload in step 4. Do not copy the synthetic timestamp as evidence of a real person's consent.
+
+Begin with PAUSED, then PREVIEW to inspect audience selection without SMTP. TEST requires a manual run, one configured consented recipient and the configured test campaign. Inspect the Settings fields `Campagna di prova` and `Destinatario test`. Only move to LIVE after the intended audience and content are approved. Do not overlap dispatch executions.
+
+For the private chat, `/test sample-campaign` requests the one-recipient test. `/invia sample-campaign` starts the native human-approval flow before a LIVE send. Keep chat access private. Scheduled dispatch reads campaigns with status `approved` or `sending` and their due date; do not mark a draft approved until its content and audience are reviewed. Optional AI generation reads campaigns in `idea` status and stores a `draft`; it does not approve sending.
+
+Production unsubscribe links work only after Consent Sync is configured and activated. Activate that endpoint before delivering any live newsletter; imported drafts do not register production webhooks. A GET never withdraws consent. Its confirmation button makes the POST that records the revocation.
+
+## 6. Operate the ledger
+
+Do not delete or reset claimed deliveries to force another send. Reconcile ambiguous SMTP outcomes with the provider before changing their state. The event history is authoritative for recorded revocations, deletion and identity changes, even when a contact projection is stale. Keep execution-data retention appropriate for subscriber privacy; the exported workflows disable saved successful, failed and manual execution payloads.
+
+Native Notion properties are stored as real parameter arrays with expressions on individual fields. Do not replace the entire property collection with an expression: the n8n importer can silently remove it. Rich-text-array, workspace-schema and scrub/archive operations deliberately retain authenticated HTTP requests. All execute inside n8n.

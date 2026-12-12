@@ -91,66 +91,6 @@
     "_name": [
       "Campagna",
       "title"
-    ],
-    "subject_it": [
-      "Oggetto IT",
-      "rich_text"
-    ],
-    "body_text_it": [
-      "Testo email IT",
-      "rich_text"
-    ],
-    "cta_label_it": [
-      "Testo pulsante IT",
-      "rich_text"
-    ],
-    "subject_fr": [
-      "Oggetto FR",
-      "rich_text"
-    ],
-    "body_text_fr": [
-      "Testo email FR",
-      "rich_text"
-    ],
-    "cta_label_fr": [
-      "Testo pulsante FR",
-      "rich_text"
-    ],
-    "subject_es": [
-      "Oggetto ES",
-      "rich_text"
-    ],
-    "body_text_es": [
-      "Testo email ES",
-      "rich_text"
-    ],
-    "cta_label_es": [
-      "Testo pulsante ES",
-      "rich_text"
-    ],
-    "subject_pt": [
-      "Oggetto PT",
-      "rich_text"
-    ],
-    "body_text_pt": [
-      "Testo email PT",
-      "rich_text"
-    ],
-    "cta_label_pt": [
-      "Testo pulsante PT",
-      "rich_text"
-    ],
-    "subject_de": [
-      "Oggetto DE",
-      "rich_text"
-    ],
-    "body_text_de": [
-      "Testo email DE",
-      "rich_text"
-    ],
-    "cta_label_de": [
-      "Testo pulsante DE",
-      "rich_text"
     ]
   },
   "Contacts": {
@@ -198,10 +138,6 @@
       "Piano",
       "rich_text"
     ],
-    "legacy_sent": [
-      "Invii legacy",
-      "rich_text"
-    ],
     "last_marketing_at": [
       "Ultima email marketing",
       "rich_text"
@@ -232,6 +168,10 @@
     ],
     "updated_at": [
       "Aggiornato il",
+      "rich_text"
+    ],
+    "legacy_sent": [
+      "Invii legacy",
       "rich_text"
     ]
   },
@@ -294,6 +234,10 @@
     ],
     "unsubscribe_token": [
       "Token disiscrizione",
+      "rich_text"
+    ],
+    "consent_at": [
+      "Consenso di origine",
       "rich_text"
     ]
   },
@@ -404,6 +348,40 @@
     ],
     "timezone": [
       "Fuso orario",
+      "rich_text"
+    ]
+  },
+  "ConsentEvents": {
+    "event_id": [
+      "ID evento",
+      "title"
+    ],
+    "contact_id": [
+      "ID contatto",
+      "rich_text"
+    ],
+    "email": [
+      "Email",
+      "email"
+    ],
+    "kind": [
+      "Tipo",
+      "select"
+    ],
+    "consent_at": [
+      "Consenso il",
+      "rich_text"
+    ],
+    "occurred_at": [
+      "Avvenuto il",
+      "rich_text"
+    ],
+    "reason": [
+      "Motivo",
+      "rich_text"
+    ],
+    "profile_json": [
+      "Profilo",
       "rich_text"
     ]
   }

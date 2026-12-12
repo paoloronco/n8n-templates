@@ -2,7 +2,7 @@
 
 ## Creator Portal candidate #23115
 
-The JSON is a new presentation revision for [existing submission #23115](https://creators.n8n.io/workflows/23115). It repositions all 124 operational nodes and rewrites all 17 current notes. Operational definitions, surviving node IDs, connections and workflow settings are unchanged. The revised file was inspected in a fresh inactive n8n canvas; the temporary preview was archived without execution. No new Creator Portal submission has been performed. Paolo reviews and submits manually. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
+The JSON contains the owner's final canvas for [existing submission #23115](https://creators.n8n.io/workflows/23115): 141 nodes, including 124 operational nodes and 17 notes. Node IDs, positions, note text and geometry match the supplied export. Operational parameters and connections match the preceding published candidate; credential associations and instance metadata are removed. The native canvas was inspected in Chrome without executing the workflow. Final Creator Portal submission is manual. See [canvas review](CANVAS-REVIEW.md) for the comparison and validation limits.
 
 
 ## Documentation links
